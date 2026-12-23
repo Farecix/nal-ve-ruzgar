@@ -44,3 +44,8 @@ Kendi modelini kullanmak için:
 
 ## Siteyi güncelleme
 Oyunun oynanan sürümü `gh-pages` dalındaki `index.html` dosyasıdır. `npm run build` sonrası oluşan `dist/index.html` oraya kopyalanınca site kendiliğinden yenilenir.
+
+## 0.4 ile gelenler
+- **Şehirler** `scripts/harita-uret.ts` içindeki `S` tablosunda durur: yaklaşık yer, liman mı, kaç altıgen. Şehir merkezden araziye uyarak düzensiz büyür. Evler `ev_<iklim><0-2>.glb` modellerinden serpilir.
+- **Ülkeler** `src/data/veri.ts` içindeki `DEVLETLER`. Aynı ülkenin şehirleri tek damga, ortak pazar ve devriyeli yol paylaşır. `devlet:null` bağımsız demektir.
+- **Karanlık nam** `motor.ts` içinde `korsanNam`. `baskinUcret`, `baskinPay`, `kirliSecenek` ve `masaVar` ayarlarını belirler.

@@ -32,8 +32,8 @@ const sira=(b:Belge)=>(b.v??0)*1e14+(b.t??0);
 /** Bir odanın ortak belgeleri: '' oda, 'koltuklar/x', 'ayrilanlar/x'. */
 class Oda{belge=new Map<string,Belge>();dinle:Dinle[]=[];hatlar:Hat[]=[];anahtar!:CryptoKey;benim=new Set<string>();
   constructor(public kod:string){}
-  async ac(){if(!globalThis.crypto?.subtle)throw Error('Tarayıcın şifreli bağlantıyı desteklemiyor. Oyunu https adresinden aç.');const h=await crypto.subtle.importKey('raw',E.encode(this.kod),'PBKDF2',false,['deriveBits']);const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode('nal-ve-ruzgar/3'),iterations:300000},h,384));
-    this.anahtar=await crypto.subtle.importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);const konu='nalveruzgar3/'+[...b.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  async ac(){if(!globalThis.crypto?.subtle)throw Error('Tarayıcın şifreli bağlantıyı desteklemiyor. Oyunu https adresinden aç.');const h=await crypto.subtle.importKey('raw',E.encode(this.kod),'PBKDF2',false,['deriveBits']);const b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode('nal-ve-ruzgar/4'),iterations:300000},h,384));
+    this.anahtar=await crypto.subtle.importKey('raw',b.slice(0,32),'AES-GCM',false,['encrypt','decrypt']);const konu='nalveruzgar4/'+[...b.slice(32)].map(x=>x.toString(16).padStart(2,'0')).join('');
     try{const s=JSON.parse(localStorage.getItem('nal-oda')??'null');if(s?.kod===this.kod)this.belge.set('',s.belge)}catch{}
     this.hatlar=((window as any).nalSunucu??SUNUCULAR).map((u:string)=>new Hat(u,konu,(h,k,v)=>void this.geldi(h,k,v),h=>void this.esitle(h)));
     this.uyan=()=>{if(document.hidden)return;for(const h of this.hatlar){h.deneme=0;if(h.ws&&h.acik&&Date.now()-h.son>40000)h.kop(h.ws);else if(!h.ws)h.baglan()}};document.addEventListener('visibilitychange',this.uyan);addEventListener('online',this.uyan)}
@@ -49,7 +49,7 @@ class Oda{belge=new Map<string,Belge>();dinle:Dinle[]=[];hatlar:Hat[]=[];anahtar
   async esitle(h:Hat){await bekle(1800);for(const[k,b]of this.belge)if((!k||this.benim.has(k))&&(h.gorulen.get(k)??-1)<sira(b))try{await h.yolla(k||'oda',await this.kilitle(k,b));h.gorulen.set(k,sira(b))}catch{return}}
   async yaz(k:string,b:Belge){this.benim.add(k);this.al(k,b);const v=await this.kilitle(k,b),son=Date.now()+15000,den=new Set<Hat>();return new Promise<void>((r,x)=>{let bitti=false;const dene=()=>{if(bitti)return;if(Date.now()>son){bitti=true;return x(Error('Oda sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.'))}for(const h of this.hatlar)if(h.acik&&!den.has(h)){den.add(h);h.yolla(k||'oda',v).then(()=>{h.gorulen.set(k,Math.max(h.gorulen.get(k)??-1,sira(b)));bitti=true;r()},()=>den.delete(h))}setTimeout(dene,250)};dene()})}
   /** Odayı bulana kadar bekler. Bağlanan her sunucuya cevap için iki saniye tanır. */
-  async bul(){const t0=Date.now();for(;;){const s=Date.now(),ac=this.hatlar.filter(h=>h.abone),dolu=ac.some(h=>s-h.abone>1200);if(this.belge.has('')&&dolu)return this.anlik('');if(ac.length===this.hatlar.length&&ac.every(h=>s-h.abone>2500))return this.anlik('');if(s-t0>10000){if(!ac.length)throw Error('Oda sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.');return this.anlik('')}await bekle(150)}}
+  async bul(){const t0=Date.now();for(;;){const s=Date.now(),ac=this.hatlar.filter(h=>h.abone),dolu=ac.some(h=>s-h.abone>1200);if(this.belge.has('')&&dolu)return this.anlik('');if(ac.length>=Math.min(2,this.hatlar.length)&&ac.every(h=>s-h.abone>2500))return this.anlik('');if(s-t0>10000){if(!ac.length)throw Error('Oda sunucusuna ulaşılamadı. İnternetini kontrol edip tekrar dene.');return this.anlik('')}await bekle(150)}}
   kapat(){document.removeEventListener('visibilitychange',this.uyan);removeEventListener('online',this.uyan);this.hatlar.forEach(h=>h.kapat());this.dinle=[]}}
 
 let acik:Oda|null=null,acan:Promise<Oda>|null=null;

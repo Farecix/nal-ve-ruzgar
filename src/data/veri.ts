@@ -1,12 +1,12 @@
 // Oyunun bütün ayarları burada. Denge için önce bu dosyayı değiştir. Para birimi: sikke.
 export const PARA='sikke',DUNYA='Yedirüzgâr';
-export const AYAR={hedefPuan:100,baslangicPara:40,girisUcreti:1,araziRiski:25,merkezUcreti:55,merkezArtis:35,merkezGun:3,gecisUcreti:3,
-  kasabaProje:35,projeUcreti:55,projePuan:8,ziyaretPuan:2,soruPuan:1,telgraf:4,guvercin:1,han:2,ismarla:2,erzakAdet:4,erzakFiyat:1,stokNormal:12,kitlikEtkisi:.045,hayvanEtkisi:.1,sat2el:.6,gemi:130,posta:1,
+export const AYAR={hedefPuan:100,baslangicPara:400,girisUcreti:12,araziRiski:25,merkezUcreti:560,merkezArtis:340,merkezGun:3,gecisUcreti:28,
+  kasabaProje:340,projeUcreti:560,projePuan:8,ziyaretPuan:2,soruPuan:1,telgraf:38,guvercin:12,han:18,ismarla:22,erzakAdet:4,erzakFiyat:9,stokNormal:12,kitlikEtkisi:.045,hayvanEtkisi:.1,sat2el:.6,gemi:1350,posta:9,
   /** Tüccarın alış oranı: satış fiyatının yüzde kaçını sana öder */ satisTaban:.6,satisTavan:.9};
 export type MalId='tahil'|'meyve'|'balik'|'odun'|'kahve'|'baharat'|'yun'|'demir'|'hali'|'ilac'|'ipek'|'saat';
 export const MALLAR:Record<MalId,{ad:string;taban:number;renk:string}>={
-  tahil:{ad:'Tahıl',taban:3.4,renk:'#c9a23c'},meyve:{ad:'Meyve',taban:4.2,renk:'#d9534f'},balik:{ad:'Balık',taban:4.4,renk:'#5fa8b8'},odun:{ad:'Odun',taban:6,renk:'#8a6238'},kahve:{ad:'Kahve',taban:6.6,renk:'#4f3222'},baharat:{ad:'Baharat',taban:8.4,renk:'#d2762a'},
-  yun:{ad:'Yün',taban:9,renk:'#b9b2a0'},demir:{ad:'Demir',taban:11,renk:'#6c7378'},hali:{ad:'Halı',taban:14.5,renk:'#8f2f4a'},ilac:{ad:'İlaç',taban:17,renk:'#4d8f5e'},ipek:{ad:'İpek',taban:22,renk:'#a8558c'},saat:{ad:'Saat',taban:29,renk:'#b8953e'}};
+  tahil:{ad:'Tahıl',taban:20,renk:'#c9a23c'},meyve:{ad:'Meyve',taban:33,renk:'#d9534f'},balik:{ad:'Balık',taban:37,renk:'#5fa8b8'},odun:{ad:'Odun',taban:54,renk:'#8a6238'},kahve:{ad:'Kahve',taban:63,renk:'#4f3222'},baharat:{ad:'Baharat',taban:86,renk:'#d2762a'},
+  yun:{ad:'Yün',taban:88,renk:'#b9b2a0'},demir:{ad:'Demir',taban:112,renk:'#6c7378'},hali:{ad:'Halı',taban:152,renk:'#8f2f4a'},ilac:{ad:'İlaç',taban:184,renk:'#4d8f5e'},ipek:{ad:'İpek',taban:246,renk:'#a8558c'},saat:{ad:'Saat',taban:345,renk:'#b8953e'}};
 /** Her bölge tek mevsimi yaşar. Mevsim, neyin bol neyin kıt olduğunu belirler. */
 export type IklimId='col'|'orman'|'ilik'|'kar';
 export const IKLIMLER:Record<IklimId,{ad:string;not:string;mal:Partial<Record<MalId,number>>;hayvan:number}>={
@@ -17,26 +17,27 @@ export const IKLIMLER:Record<IklimId,{ad:string;not:string;mal:Partial<Record<Ma
 export const MAL_IDLER=Object.keys(MALLAR) as MalId[];
 export type AracId='ulak'|'araba'|'deve'|'okuz'|'balon';
 export const ARACLAR:Record<AracId,{ad:string;yuk:number;hareket:number;fiyat:number;erzak:number;not:string}>={
-  ulak:{ad:'Ulak atı',yuk:1,hareket:7,fiyat:34,erzak:1,not:'Hızlı. Karda gecelemek onu yavaşlatmaz'},
-  araba:{ad:'At arabası',yuk:4,hareket:5,fiyat:58,erzak:1,not:'Dengeli'},
-  deve:{ad:'Deve',yuk:3,hareket:4,fiyat:42,erzak:.5,not:'Çölde gecelemek onu yavaşlatmaz'},
-  okuz:{ad:'Öküz arabası',yuk:9,hareket:3,fiyat:66,erzak:1,not:'Çok yük, yavaş. Yağmur ormanı onu yavaşlatmaz'},
-  balon:{ad:'Balon',yuk:2,hareket:4,fiyat:105,erzak:.5,not:'Tek başına dağları ve nehirleri aşar, rüzgâra bağlı'}};
+  ulak:{ad:'Ulak atı',yuk:1,hareket:7,fiyat:345,erzak:1,not:'Hızlı. Karda gecelemek onu yavaşlatmaz'},
+  araba:{ad:'At arabası',yuk:4,hareket:5,fiyat:560,erzak:1,not:'Dengeli'},
+  deve:{ad:'Deve',yuk:3,hareket:4,fiyat:425,erzak:.5,not:'Çölde gecelemek onu yavaşlatmaz'},
+  okuz:{ad:'Öküz arabası',yuk:9,hareket:3,fiyat:670,erzak:1,not:'Çok yük, yavaş. Yağmur ormanı onu yavaşlatmaz'},
+  balon:{ad:'Balon',yuk:2,hareket:4,fiyat:1080,erzak:.5,not:'Tek başına dağları ve nehirleri aşar, rüzgâra bağlı'}};
 export const ARAC_IDLER=Object.keys(ARACLAR) as AracId[];
-export type DevletId='ard'|'tuz'|'kor'|'sel'|'saf'|'mer';
-export const DEVLETLER:Record<DevletId,{ad:string;renk:string;komsu:DevletId[]}>={
-  ard:{ad:'Kızılkum Krallığı',renk:'#d98a5a',komsu:['tuz','saf']},tuz:{ad:'Tuzgöl Hanlığı',renk:'#e0b860',komsu:['ard','kor']},kor:{ad:'Sarmaşık Beylikleri',renk:'#6fa35c',komsu:['tuz','sel']},
-  sel:{ad:'Kışduvarı Cumhuriyeti',renk:'#8fb0c4',komsu:['kor','mer']},saf:{ad:'Safran Ovaları',renk:'#d9c55f',komsu:['ard','mer']},mer:{ad:'Mercan Birliği',renk:'#d98d9a',komsu:['sel','saf']}};
-export type SehirId='nal'|'kuz'|'ard'|'kum'|'tuz'|'kor'|'kar'|'sel'|'gok'|'ipe'|'saf'|'bah'|'keh'|'mer'|'inc'|'fen'|'sis';
+export type DevletId='ard'|'tuz'|'kor'|'sel'|'saf';
+/** Ülkeler. Şehirleri tek damgayla gezilir, birbirine mal yollar, aralarındaki yolu devriye tutar. yok: ülkenin tezgâhlarında bulunmayan mallar (yine de alırlar). */
+export const DEVLETLER:Record<DevletId,{ad:string;renk:string;komsu:DevletId[];yok:MalId[]}>={
+  ard:{ad:'Kızılkum Krallığı',renk:'#d0643f',komsu:['tuz','saf'],yok:['yun','odun']},tuz:{ad:'Tuzgöl Hanlığı',renk:'#e6c53f',komsu:['ard','kor'],yok:['demir','ipek']},kor:{ad:'Sarmaşık Beylikleri',renk:'#2f8f5a',komsu:['tuz','sel'],yok:['yun','hali']},
+  sel:{ad:'Kışduvarı Cumhuriyeti',renk:'#5b86c4',komsu:['kor'],yok:['meyve','kahve','baharat']},saf:{ad:'Safran Ovaları',renk:'#c07a1f',komsu:['ard'],yok:['demir','yun']}};
+export type SehirId='nal'|'kuz'|'ard'|'kum'|'tuz'|'kor'|'kar'|'sel'|'gok'|'ipe'|'saf'|'bah'|'keh'|'mer'|'inc'|'fen'|'sis'|'vad'|'cin'|'dor'|'zey'|'dik'|'yos'|'akb'|'kuy';
 export type KiyafetId='tulum'|'gunluk'|'takim'|'yerel';
 export const KIYAFETLER:Record<KiyafetId,{ad:string;fiyat:number;not:string}>={
-  gunluk:{ad:'Yol ceketi',fiyat:0,not:'Pazar ve atölye şehirlerinde doğal durur'},tulum:{ad:'İş tulumu',fiyat:8,not:'Liman ve atölye şehirlerinde güven verir'},
-  takim:{ad:'Dikimli takım',fiyat:20,not:'Borsa şehirlerinde kapı açar, pazarda zengin sanılırsın'},yerel:{ad:'Yerel kıyafet',fiyat:12,not:'Eski pazar şehirlerinde sıcak karşılanır'}};
+  gunluk:{ad:'Yol ceketi',fiyat:0,not:'Pazar ve atölye şehirlerinde doğal durur'},tulum:{ad:'İş tulumu',fiyat:85,not:'Liman ve atölye şehirlerinde güven verir'},
+  takim:{ad:'Dikimli takım',fiyat:215,not:'Borsa şehirlerinde kapı açar, pazarda zengin sanılırsın'},yerel:{ad:'Yerel kıyafet',fiyat:125,not:'Eski pazar şehirlerinde sıcak karşılanır'}};
 export type Ortam='liman'|'borsa'|'pazar'|'atolye';
 export const ORTAMLAR:Record<Ortam,{ad:string;uygun:KiyafetId[];ters:KiyafetId[]}>={
   liman:{ad:'Liman şehri',uygun:['tulum'],ters:['takim']},borsa:{ad:'Borsa şehri',uygun:['takim'],ters:['tulum']},
   pazar:{ad:'Pazar şehri',uygun:['yerel','gunluk'],ters:['takim']},atolye:{ad:'Atölye şehri',uygun:['tulum','gunluk'],ters:[]}};
-type S={ad:string;devlet:DevletId;ortam:Ortam;iklim:IklimId;telgraf?:1;/** Balıkçı kasabası: küçük pazar, yalnız bu mallar satılır */kasaba?:MalId[];tanim:string;ucuz:MalId[];pahali:MalId[];hayvan:Partial<Record<AracId,number>>};
+type S={ad:string;/** Boşsa bağımsız */devlet:DevletId|null;ortam:Ortam;iklim:IklimId;telgraf?:1;/** Kasaba: küçük pazar, yalnız bu mallar satılır */kasaba?:MalId[];tanim:string;ucuz:MalId[];pahali:MalId[];hayvan:Partial<Record<AracId,number>>};
 export const SEHIRLER:Record<SehirId,S>={
   nal:{ad:'Nalbur',devlet:'ard',ortam:'borsa',iklim:'col',telgraf:1,tanim:'Kızılkum’un başkenti. Borsa, sıcak bastırmadan çanla açılır.',ucuz:['saat','hali'],pahali:['ipek','odun','balik'],hayvan:{ulak:3,araba:5,deve:3,balon:1}},
   kuz:{ad:'Akrepkale',devlet:'ard',ortam:'atolye',iklim:'col',tanim:'Gündüz kapılar kapalı, gece herkes sokakta.',ucuz:['baharat','tahil'],pahali:['demir','ilac','yun'],hayvan:{deve:7,araba:3}},
@@ -45,25 +46,35 @@ export const SEHIRLER:Record<SehirId,S>={
   tuz:{ad:'Tuzkapı',devlet:'tuz',ortam:'liman',iklim:'col',telgraf:1,tanim:'Tuz tepeleri ve rüzgâr kuleleri. Yerin altındaki kara suyu kimse umursamaz.',ucuz:['kahve','balik'],pahali:['ipek','odun','yun'],hayvan:{deve:8,araba:2}},
   kor:{ad:'Göksaray',devlet:'kor',ortam:'pazar',iklim:'orman',tanim:'Dağın yağmur alan yüzü. Kitapçılar sokağının üstü hep örtülü.',ucuz:['ilac','odun'],pahali:['demir','hali','saat'],hayvan:{okuz:5,araba:4,ulak:2}},
   kar:{ad:'Sarmaşık',devlet:'kor',ortam:'atolye',iklim:'orman',telgraf:1,tanim:'Evler kazık üstünde, sokaklar kalas. Bıçkıhaneler hiç susmaz.',ucuz:['odun','kahve'],pahali:['demir','yun','tahil'],hayvan:{okuz:7,araba:4}},
-  sel:{ad:'Selvikent',devlet:'sel',ortam:'borsa',iklim:'ilik',telgraf:1,tanim:'Yağmurla karın arasında tek ılıman şehir. Herkes burada buluşur.',ucuz:['ipek','tahil'],pahali:['kahve','meyve','baharat'],hayvan:{araba:5,balon:2,ulak:3,okuz:2}},
+  sel:{ad:'Selvikent',devlet:null,ortam:'borsa',iklim:'ilik',telgraf:1,tanim:'Yağmurla karın arasında, hiçbir bayrağa bağlı olmayan ılıman şehir. Herkes burada buluşur.',ucuz:['ipek','tahil'],pahali:['kahve','meyve','baharat'],hayvan:{araba:5,balon:2,ulak:3,okuz:2}},
   gok:{ad:'Körükhan',devlet:'sel',ortam:'atolye',iklim:'kar',tanim:'Dağın dibinde maden ve ocak şehri. Karı yalnız dumanı deler.',ucuz:['demir','saat'],pahali:['meyve','kahve','ilac'],hayvan:{ulak:6,araba:5,okuz:3}},
   ipe:{ad:'Buzkapı',devlet:'sel',ortam:'liman',iklim:'kar',telgraf:1,tanim:'Liman yılın her günü baltayla açılır.',ucuz:['yun','demir'],pahali:['meyve','baharat','odun'],hayvan:{ulak:6,araba:4,okuz:3}},
   saf:{ad:'Safranya',devlet:'saf',ortam:'pazar',iklim:'col',telgraf:1,tanim:'Baharat kokusu surların dışından duyulur.',ucuz:['baharat','meyve'],pahali:['demir','odun','ilac'],hayvan:{deve:5,araba:3,okuz:2}},
   bah:{ad:'Bahardere',devlet:'saf',ortam:'atolye',iklim:'col',tanim:'Nehrin kıyısında bir vaha. Karpuzlar suda soğur.',ucuz:['meyve','tahil'],pahali:['ipek','demir','yun'],hayvan:{deve:4,okuz:3,ulak:2}},
-  keh:{ad:'Kehribar',devlet:'saf',ortam:'liman',iklim:'orman',tanim:'Çamların ağladığı kıyı. Reçine, kereste ve sis.',ucuz:['odun','kahve'],pahali:['saat','yun','tahil'],hayvan:{okuz:5,araba:3}},
-  mer:{ad:'Mercan',devlet:'mer',ortam:'borsa',iklim:'orman',telgraf:1,tanim:'Her bayraktan yelkenli, her dilden pazarlık.',ucuz:['ipek','ilac'],pahali:['demir','tahil','yun'],hayvan:{araba:3,okuz:3,balon:1}},
-  inc:{ad:'Martılı',devlet:'mer',ortam:'liman',iklim:'ilik',kasaba:['balik','tahil','yun'],tanim:'Kırk hane, yetmiş tekne. Martılar nüfusa sayılmıyor.',ucuz:['balik','yun'],pahali:['meyve','odun','kahve'],hayvan:{ulak:1}},
-  fen:{ad:'Fenerburnu',devlet:'mer',ortam:'liman',iklim:'kar',kasaba:['balik','yun','demir'],tanim:'Doğu denizinin son feneri. Ötesi haritada yok.',ucuz:['balik'],pahali:['meyve','kahve','odun'],hayvan:{ulak:1}},
-  sis:{ad:'Sisli',devlet:'mer',ortam:'liman',iklim:'orman',kasaba:['balik','odun','ilac'],tanim:'Sisi bol, soranı az bir balıkçı kasabası. Bayraksız tekneler buraya bağlar.',ucuz:['balik','ilac'],pahali:['tahil','saat','hali'],hayvan:{okuz:1}}};
+  keh:{ad:'Kehribar',devlet:null,ortam:'liman',iklim:'orman',tanim:'Çamların ağladığı kıyı. Reçine, kereste ve sis.',ucuz:['odun','kahve'],pahali:['saat','yun','tahil'],hayvan:{okuz:5,araba:3}},
+  mer:{ad:'Mercan',devlet:null,ortam:'borsa',iklim:'orman',telgraf:1,tanim:'Her bayraktan yelkenli, her dilden pazarlık.',ucuz:['ipek','ilac'],pahali:['demir','tahil','yun'],hayvan:{araba:3,okuz:3,balon:1}},
+  inc:{ad:'Martılı',devlet:null,ortam:'liman',iklim:'ilik',kasaba:['balik','tahil','yun'],tanim:'Kırk hane, yetmiş tekne. Martılar nüfusa sayılmıyor.',ucuz:['balik','yun'],pahali:['meyve','odun','kahve'],hayvan:{ulak:1}},
+  fen:{ad:'Fenerburnu',devlet:null,ortam:'liman',iklim:'kar',kasaba:['balik','yun','demir'],tanim:'Doğu denizinin son feneri. Ötesi haritada yok.',ucuz:['balik'],pahali:['meyve','kahve','odun'],hayvan:{ulak:1}},
+  sis:{ad:'Sisli',devlet:null,ortam:'liman',iklim:'orman',kasaba:['balik','odun','ilac'],tanim:'Sisi bol, soranı az bir balıkçı kasabası. Bayraksız tekneler buraya bağlar.',ucuz:['balik','ilac'],pahali:['tahil','saat','hali'],hayvan:{okuz:1}},
+  vad:{ad:'Taşpınar',devlet:'tuz',ortam:'pazar',iklim:'col',tanim:'Çölün altından çıkan soğuk su, beş kervan yolunu buraya bağlar.',ucuz:['kahve','hali'],pahali:['ipek','demir','saat'],hayvan:{deve:6,ulak:2,araba:2}},
+  cin:{ad:'Çınaraltı',devlet:'kor',ortam:'borsa',iklim:'orman',telgraf:1,tanim:'Pazarlıklar bin yıllık çınarın gölgesinde bağlanır, sözleşmeler kabuğuna kazınır.',ucuz:['ipek','ilac'],pahali:['demir','baharat','yun'],hayvan:{okuz:4,araba:3}},
+  dor:{ad:'Dorukkale',devlet:'sel',ortam:'atolye',iklim:'kar',tanim:'Geçidi tutan kale. Demirciler nöbet değişimine göre çalışır.',ucuz:['demir','yun'],pahali:['ilac','tahil','ipek'],hayvan:{ulak:5,araba:4,okuz:2}},
+  zey:{ad:'Zeytinli',devlet:'saf',ortam:'liman',iklim:'col',tanim:'Değirmen taşı gece gündüz döner. Rıhtım yağdan kaygandır.',ucuz:['meyve','balik'],pahali:['odun','saat','demir'],hayvan:{deve:3,okuz:3,araba:2}},
+  dik:{ad:'Dikenli',devlet:null,ortam:'pazar',iklim:'col',kasaba:['tahil','meyve','baharat'],tanim:'Bir kuyu, bir hurmalık, on iki ev. İki krallığın arasında, ikisine de vergi vermiyor.',ucuz:['meyve'],pahali:['balik','yun','demir'],hayvan:{deve:2}},
+  yos:{ad:'Yosunlu',devlet:null,ortam:'liman',iklim:'orman',kasaba:['balik','odun','kahve'],tanim:'Kayıklar evlerin altına bağlı. Yağmur dinince şarkı başlar.',ucuz:['balik','odun'],pahali:['tahil','demir','hali'],hayvan:{okuz:1}},
+  akb:{ad:'Akbuz',devlet:null,ortam:'liman',iklim:'kar',kasaba:['balik','yun'],tanim:'Buzun üstünde balık, balığın üstünde buz.',ucuz:['balik','yun'],pahali:['meyve','odun','tahil'],hayvan:{ulak:1}},
+  kuy:{ad:'Kuytu',devlet:null,ortam:'liman',iklim:'kar',kasaba:['balik','demir','ilac'],tanim:'Haritacıların hep unuttuğu koy. Halkı bundan memnun.',ucuz:['demir','balik'],pahali:['saat','baharat','tahil'],hayvan:{araba:1}}};
 export const SEHIR_IDLER=Object.keys(SEHIRLER) as SehirId[];
 /** Biletle binilen düzenli gemi hatları. Kendi gemisi olan her limandan her limana gider. */
-export const HATLAR:[SehirId,SehirId][]=[['ard','saf'],['saf','tuz'],['tuz','mer'],['saf','mer'],['mer','sel'],['mer','keh'],['keh','sis'],['mer','sis'],['mer','inc'],['inc','sel'],['inc','fen'],['fen','ipe'],['sis','inc'],['sis','fen']];
+export const HATLAR:[SehirId,SehirId][]=[['ard','saf'],['saf','tuz'],['tuz','mer'],['saf','mer'],['mer','sel'],['mer','keh'],['keh','sis'],['mer','sis'],['mer','inc'],['inc','sel'],['inc','fen'],['fen','ipe'],['sis','inc'],['sis','fen'],['yos','mer'],['akb','ipe'],['akb','fen'],['kuy','sis'],['kuy','fen'],['zey','keh'],['zey','mer']];
 export type KitapId='pazarlik'|'yildiz'|'nalbant'|'borsa';
 export const KITAPLAR:Record<KitapId,{ad:string;beceri:'konusma'|'surus'|'bakim'|'piyasa';fiyat:number;not:string}>={
-  pazarlik:{ad:'Pazarlık Sanatı',beceri:'konusma',fiyat:14,not:'Pazarlık ihtimali +%10'},yildiz:{ad:'Yıldızla Yol Bulmak',beceri:'surus',fiyat:12,not:'Arazi riski -8 puan'},
-  nalbant:{ad:'Nalbantın El Kitabı',beceri:'bakim',fiyat:10,not:'Hayvanlar %20 az yorulur'},borsa:{ad:'Yalanın Yüzü',beceri:'piyasa',fiyat:16,not:'Dedikoducunun tavrını okursun'}};
+  pazarlik:{ad:'Pazarlık Sanatı',beceri:'konusma',fiyat:145,not:'Pazarlık ihtimali +%10'},yildiz:{ad:'Yıldızla Yol Bulmak',beceri:'surus',fiyat:120,not:'Arazi riski -8 puan'},
+  nalbant:{ad:'Nalbantın El Kitabı',beceri:'bakim',fiyat:95,not:'Hayvanlar %20 az yorulur'},borsa:{ad:'Yalanın Yüzü',beceri:'piyasa',fiyat:165,not:'Dedikoducunun tavrını okursun'}};
 export const KITAP_IDLER=Object.keys(KITAPLAR) as KitapId[];
 export const BECERI_AD={konusma:'Konuşma',surus:'Sürüş',bakim:'Hayvan bakımı',piyasa:'Piyasa bilgisi'} as const;
+/** Karanlık nam: yol kesenler ve korsanlar arasında tanınırlık. Haraç ödedikçe ve iş tuttukça artar, zorluk çıkardıkça azalır. */
+export const NAMLAR:[number,string][]=[[10,'Seni tanımıyorlar'],[25,'Yüzünü hatırlıyorlar'],[45,'Uzaktan selam veriyorlar'],[70,'Sofralarında yerin var'],[101,'Onlardan sayılıyorsun']];
 export const HUYLAR={tatlidil:{ad:'Tatlı dilli',not:'Pazarlık +%5',iyi:1},izci:{ad:'İzci',not:'Arazi riski -8 puan',iyi:1},seyis:{ad:'Seyis',not:'Hayvanlar %25 az yorulur',iyi:1},hesapci:{ad:'Hesapçı',not:'Şehre girişte ücret ödemezsin',iyi:1},
   obur:{ad:'Obur',not:'Günde 1 erzak fazla yer',iyi:0},aksi:{ad:'Aksi',not:'Pazarlık -%5',iyi:0},pasakli:{ad:'Pasaklı',not:'Yolda üstün iki kat kirlenir',iyi:0},pahali:{ad:'Eli açık',not:'İki kat ücret ister',iyi:0}} as const;
 export type HuyId=keyof typeof HUYLAR;
@@ -73,6 +84,6 @@ export const ZEMIN:Record<string,{ad:string;hamle:number;uygun?:AracId}>={o:{ad:
 export type Zorluk=0|1|2;export const ZORLUKLAR:{ad:string;not:string}[]=[{ad:'Kolay',not:'Rakipler ağırkanlı, kötü karar verir ve sana bulaşmaz.'},{ad:'Orta',not:'Rakipler işini bilir, kızdırırsan karşılık verir.'},{ad:'Zor',not:'Rakipler fiyatları takip eder, birleşir ve öne geçeni hedef alır.'}];
 export const YZ_ADLAR=['Edric Vale','Maren Holt','Osric Thorne','Isolde Marrow','Cassian Reed','Brynn Aldous','Tobias Finch','Livia Corvin','Ravel Moreau','Ingrid Solheim','Dorian Vex','Petra Lindqvist','Matteo Serra','Anouk Delorme','Silas Crowe','Yara Quill','Bram Oakes','Selene Duarte','Kaspar Wolde','Odile Fontane','Rurik Hale','Nadia Voss','Finnian Grey','Oriana Belmonte'];
 export const NADIRLER:{ad:string;hikaye:string;deger:number}[]=[
-  {ad:'Sedef kakma kutu',hikaye:'Kapağında yedi rüzgârın yedisi de var.',deger:18},{ad:'Kaptan Mirza’nın pusulası',hikaye:'İğnesi hep batıyı gösteriyor. Satana göre bu bir özellik.',deger:32},{ad:'Eski kral mührü',hikaye:'Ardıç tahtının kayıp mührü olduğu söyleniyor.',deger:55},
-  {ad:'Gümüş at nalı',hikaye:'Yarış kazanmış bir attan kalma.',deger:14},{ad:'El yazması yıldız haritası',hikaye:'Bir yıldız fazla çizilmiş.',deger:40},{ad:'Mercan kolye',hikaye:'Derin sudan çıktığı için rengi böyleymiş.',deger:24},
-  {ad:'Körük ustasının hançeri',hikaye:'Kabzasında bir imza var, okunmuyor.',deger:36},{ad:'Müzikli saat',hikaye:'Saat başı bilinmeyen bir şarkı çalıyor.',deger:62},{ad:'Kehribar içinde arı',hikaye:'Arı üç yüz yaşındaymış.',deger:28},{ad:'Tuzgöl halısı parçası',hikaye:'Kalanı bir sarayda duruyormuş.',deger:22}];
+  {ad:'Sedef kakma kutu',hikaye:'Kapağında yedi rüzgârın yedisi de var.',deger:175},{ad:'Kaptan Mirza’nın pusulası',hikaye:'İğnesi hep batıyı gösteriyor. Satana göre bu bir özellik.',deger:330},{ad:'Eski kral mührü',hikaye:'Ardıç tahtının kayıp mührü olduğu söyleniyor.',deger:540},
+  {ad:'Gümüş at nalı',hikaye:'Yarış kazanmış bir attan kalma.',deger:145},{ad:'El yazması yıldız haritası',hikaye:'Bir yıldız fazla çizilmiş.',deger:415},{ad:'Mercan kolye',hikaye:'Derin sudan çıktığı için rengi böyleymiş.',deger:235},
+  {ad:'Körük ustasının hançeri',hikaye:'Kabzasında bir imza var, okunmuyor.',deger:350},{ad:'Müzikli saat',hikaye:'Saat başı bilinmeyen bir şarkı çalıyor.',deger:640},{ad:'Kehribar içinde arı',hikaye:'Arı üç yüz yaşındaymış.',deger:285},{ad:'Tuzgöl halısı parçası',hikaye:'Kalanı bir sarayda duruyormuş.',deger:225}];

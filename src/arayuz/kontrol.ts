@@ -1,7 +1,7 @@
-import {useSyncExternalStore} from 'react';import * as M from '../motor/motor';import {Sahne} from '../sahne/sahne';import {SEHIR_KARE,KARE_SEHIR,adimBedeli,konum,acik,arazi} from '../motor/harita';import {SEHIRLER,SEHIR_IDLER,MALLAR,type SehirId,type MalId,type Zorluk} from '../data/veri';
+import {useSyncExternalStore} from 'react';import * as M from '../motor/motor';import {Sahne} from '../sahne/sahne';import {SEHIR_KARE,KARE_SEHIR,adimBedeli,konum,acik,arazi,merkezKare} from '../motor/harita';import {SEHIRLER,SEHIR_IDLER,MALLAR,type SehirId,type MalId,type Zorluk} from '../data/veri';
 import {SORULAR,type Olay,type Secenek,type Sonuc} from '../data/icerik';import {HIKAYE} from '../data/hikaye';import {ses,sesBaslat} from './ses';import * as O from './oda';
 export type Modal={tur:'olay';olay:Olay;sonuc?:{ok:boolean;sonuc:Sonuc;zarli:boolean}}|{tur:'soru';i:number;cevap?:number}|{tur:'hikaye';n:number;sonuc?:string}|{tur:'dedikodu';liste:M.Soylenti[];han:boolean}|{tur:'onay';baslik:string;metin:string;tamam:string;f:()=>void}|{tur:'sabotaj';sonuc:string}|{tur:'son'|'yardim'|'posta'|'gundem'|'defter'|'devir'|'ses'|'menu'}|null;
-const ANAHTAR='nal-ve-ruzgar-3';let dinle=new Set<()=>void>(),s=0;const bosSepet=():M.Sepet=>({al:{},sat:{}});
+const ANAHTAR='nal-ve-ruzgar-4';let dinle=new Set<()=>void>(),s=0;const bosSepet=():M.Sepet=>({al:{},sat:{}});
 export const K={d:null as unknown as M.Durum,sahne:null as Sahne|null,basladi:false,mesgul:false,dur:false,secili:null as number|null,rota:null as number[]|null,gunler:null as number[]|null,modal:null as Modal,duz:false,mal:'ipek' as MalId,uyari:'',bekle:null as null|(()=>void),sepet:bosSepet(),kasa:false,
   oda:null as null|{kod:string;koltuk:number;kurucu:string;sira:string[];v:number;durum:'lobi'|'oyun'|'koptu';koltuklar:O.Koltuk[];ayrilan:string[]},gosterilen:-1};
 export const ben=()=>K.d.oyuncular[K.oda&&K.oda.koltuk>=0?K.oda.koltuk:K.d.sira];export const siraBende=()=>!K.oda||K.d.sira===K.oda.koltuk;export const insanlar=()=>K.d.oyuncular.filter(p=>!p.yz);
@@ -10,7 +10,7 @@ const kaydir=()=>{const S=K.sahne;if(!S)return;const a=document.querySelector('a
 export const kullan=()=>useSyncExternalStore(f=>(dinle.add(f),()=>dinle.delete(f)),()=>s);
 export const kayitVar=()=>{try{return!!localStorage.getItem(ANAHTAR)}catch{return false}};
 const kaydet=()=>{if(K.oda)return;try{K.d.bitti===null?localStorage.setItem(ANAHTAR,JSON.stringify(K.d)):localStorage.removeItem(ANAHTAR)}catch{}};
-function ac(d:M.Durum){if(d.surum!==3){K.oda&&odaCik();return uyar('Bu oyun eski sürümde başlamış, yeni sürümde açılamıyor.')}K.sahne!.sifirla();K.d=d;K.basladi=true;K.secili=null;K.rota=null;K.modal=null;K.gosterilen=-1;K.sahne!.saat=9.5;K.sahne!.mesafe=innerWidth<800?13:14;yenile();turBasla()}
+function ac(d:M.Durum){if(d.surum!==4){K.oda&&odaCik();return uyar('Bu oyun eski sürümde başlamış, yeni sürümde açılamıyor.')}K.sahne!.sifirla();K.d=d;K.basladi=true;K.secili=null;K.rota=null;K.modal=null;K.gosterilen=-1;K.sahne!.saat=9.5;K.sahne!.mesafe=innerWidth<800?13:14;yenile();turBasla()}
 export function basla(insan:M.Kurulum[],yz:number,zorluk:Zorluk=1){sesBaslat();ac(M.yeniOyun(insan.map((h,i)=>({ad:h.ad.trim()||`Oyuncu ${i+1}`,sehir:h.sehir})),yz,undefined,zorluk));kaydet()}
 export function yenidenBasla(){const d=K.d;K.modal=null;K.bekle=null;basla(d.kurulum.insan,d.kurulum.yz,d.zorluk)}
 export function anaMenu(){K.modal=null;K.bekle=null;K.basladi=false;K.secili=null;K.kasa=false;K.sahne!.sifirla();K.sahne!.sec(null);K.sahne!.rotaGoster(null,null);for(const e of K.sahne!.etiket.values())e.className='etiket';K.sahne!.mesafe=30;K.d=null as unknown as M.Durum;yenile()}
@@ -29,9 +29,9 @@ export const sepetTemizle=()=>{K.sepet=bosSepet();K.kasa=false};
 export function sepetDegis(tur:'al'|'sat',m:MalId,n:number){const o=tur==='al'?'sat':'al',v=Math.max(0,(K.sepet[tur][m]??0)+n);if(v)K.sepet[tur][m]=v;else delete K.sepet[tur][m];if(v)delete K.sepet[o][m];ses.kagit();yenile()}
 /* harita */
 export function rotaTaze(){const p=ben();K.rota=K.secili!==null&&K.secili!==p.yer&&!p.sefer?M.rotaBul(K.d,p,K.secili):null;K.gunler=K.rota?M.rotaPlan(K.d,p,K.rota):null;K.sahne?.sec(K.secili);K.sahne?.rotaGoster(K.rota,K.gunler)}
-export function sec(i:number){if(!K.basladi||K.mesgul||K.modal||i<0)return;K.secili=i===K.secili||i===ben().yer?null:i;if(K.secili!==null&&!acik(i)&&M.mod(ben())!=='balon'){uyar(arazi[i]==='d'?'Sıradağ geçit vermez. Yolun geçtiği yerden aşabilirsin.':'Nehir köprüsüz geçilmez.');K.secili=null}rotaTaze();
+export function sec(i:number){if(!K.basladi||K.mesgul||K.modal||i<0)return;i=merkezKare(i);K.secili=i===K.secili||i===merkezKare(ben().yer)?null:i;if(K.secili!==null&&!acik(i)&&M.mod(ben())!=='balon'){uyar(arazi[i]==='d'?'Sıradağ geçit vermez. Yolun geçtiği yerden aşabilirsin.':'Nehir köprüsüz geçilmez.');K.secili=null}rotaTaze();
   if(K.secili!==null&&!K.rota&&KARE_SEHIR[i]===undefined)uyar('Oraya karadan yol yok. Bir limandan gemiye binmelisin.');
-  if(K.secili!==null){const[x,z]=konum(ben().yer),[u,v]=konum(K.secili),S=K.sahne!;S.uc={x:(x+u)/2,z:(z+v)/2};S.mesafe=Math.min(34,Math.max(S.mesafe,Math.hypot(u-x,v-z)*(innerWidth<820?1.9:1.35)+4))}ses.kagit();yenile()}
+  if(K.secili!==null){const[x,z]=konum(ben().yer),[u,v]=konum(K.secili),S=K.sahne!;S.uc={x:(x+u)/2,z:(z+v)/2};S.mesafe=Math.min(38,Math.max(S.mesafe,Math.hypot(u-x,v-z)*(innerWidth<820?1.9:1.35)+4))}ses.kagit();yenile()}
 export function gorunum(){K.duz=!K.duz;K.sahne!.duzHedef=K.duz?1:0;if(K.duz)K.sahne!.mesafe=Math.max(K.sahne!.mesafe,22);yenile()}
 const bekleModal=()=>new Promise<void>(r=>{K.bekle=r});
 export function modalKapat(){const m=K.modal;K.modal=null;const b=K.bekle;K.bekle=null;if(m?.tur==='posta')for(const x of K.d.mektuplar)if(x.kime===ben().id&&x.durum==='bekliyor'&&!M.teklifMi(x)&&siraBende())x.durum='okundu';yenile();b?.();if(m?.tur!=='son'&&K.d&&K.d.bitti!==null&&!K.mesgul)bitir()}
