@@ -1,8 +1,8 @@
 export type Beceri = 'konusma' | 'surus' | 'bakim' | 'piyasa';
 export interface Etki { kredi?: number; puan?: number; itibar?: number; yorgunluk?: number; saglik?: number; erzak?: number; yukKaybi?: number; dur?: boolean; bakim?: number; xp?: Beceri }
 export interface Sonuc { metin: string; etki: Etki }
-export interface Secenek { etiket: string; ipucu: string; zar?: { beceri: Beceri; taban: number }; iyi: Sonuc; kotu?: Sonuc }
-export interface Olay { id: string; baslik: string; metin: string; yer: ('yol' | 'arazi' | 'col' | 'bozkir' | 'hepsi' | 'deniz' | 'savas')[]; secenekler: Secenek[] }
+export interface Secenek { /** Pis iş: seçilen rakibin başına bela açar */ suc?: { tur: 'sat' | 'ortak'; hedef: number }; etiket: string; ipucu: string; zar?: { beceri: Beceri; taban: number }; iyi: Sonuc; kotu?: Sonuc }
+export interface Olay { id: string; baslik: string; metin: string; yer: ('yol' | 'arazi' | 'col' | 'bozkir' | 'hepsi' | 'deniz' | 'savas' | 'kar' | 'orman')[]; secenekler: Secenek[] }
 
 export const OLAYLAR: Olay[] = [
   {

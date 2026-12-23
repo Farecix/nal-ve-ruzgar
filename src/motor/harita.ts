@@ -7,17 +7,17 @@ export const YOL_KARE=new Set(YOLLAR.flat());export const yolMu=(a:number,b:numb
 /** Kare merkezleri, komşular arası uzaklık = 1, dünya ortası (0,0) */
 export const konum=(i:number):[number,number]=>{const r=i/COLS|0;return[(i%COLS)+(r&1)/2-COLS/2,r*YK-ROWS*YK/2]};
 export const KOMSU:number[][]=Array.from({length:COLS*ROWS},(_,i)=>{const c=i%COLS,r=i/COLS|0,o=r&1;return([[c-1,r],[c+1,r],[c-1+o,r-1],[c+o,r-1],[c-1+o,r+1],[c+o,r+1]]).filter(([a,b])=>a>=0&&b>=0&&a<COLS&&b<ROWS).map(([a,b])=>b*COLS+a)});
-export type Mod='kara'|'deve'|'balon';
+export type Mod='kara'|'deve'|'okuz'|'ulak'|'balon';const UYUM:Partial<Record<Mod,string>>={deve:'c',okuz:'a',ulak:'k'};
 export const acik=(i:number)=>arazi[i]!=='.'&&((arazi[i]!=='d'&&arazi[i]!=='n')||YOL_KARE.has(i));
 /** Her kare 1 hamledir. Dağ ve nehir yalnız yoldan (geçit, köprü) geçilir. Balon rüzgâra bağlıdır. */
 export function adimBedeli(a:number,b:number,mod:Mod,ruzgar:number):number{const t=arazi[b];if(t==='.')return Infinity;
   if(mod==='balon'){const[x,y]=konum(a),[u,v]=konum(b);const d=(u-x)*Math.cos(ruzgar)+(v-y)*Math.sin(ruzgar);return d>.4?.7:d<-.4?1.5:1}
   if(yolMu(a,b))return 1;return'dn'.includes(t)||'dn'.includes(arazi[a])?Infinity:1}
-const KEYIF:Record<string,number>={o:.3,b:.3,a:.6,t:1.1,c:1.1};
+const KEYIF:Record<string,number>={o:.3,b:.3,a:.7,t:1.1,c:.7,k:.7};
 export function rota(a:number,b:number,mod:Mod,ruzgar=0):number[]|null{
   const D=new Float64Array(COLS*ROWS).fill(Infinity),P=new Int32Array(COLS*ROWS).fill(-1);D[a]=0;const Q=new Set([a]);
   while(Q.size){let u=-1,m=Infinity;for(const q of Q)if(D[q]<m){m=D[q];u=q}Q.delete(u);if(u===b)break;
-    for(const v of KOMSU[u]){const w=m+adimBedeli(u,v,mod,ruzgar)+(mod==='balon'||yolMu(u,v)?0:mod==='deve'&&arazi[v]==='c'?.1:KEYIF[arazi[v]]??0);if(w<D[v]){D[v]=w;P[v]=u;Q.add(v)}}}
+    for(const v of KOMSU[u]){const w=m+adimBedeli(u,v,mod,ruzgar)+(mod==='balon'||yolMu(u,v)?0:UYUM[mod]===arazi[v]?.1:KEYIF[arazi[v]]??0);if(w<D[v]){D[v]=w;P[v]=u;Q.add(v)}}}
   if(D[b]===Infinity)return null;const o=[b];while(o[0]!==a)o.unshift(P[o[0]]);return o}
 const ids=Object.keys(SEHIR_KARE) as SehirId[];
 export const denizYolu=(a:SehirId,b:SehirId)=>{const d=(H.deniz as {a:string;b:string;yol:number[]}[]).find(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));return d?d.a===a?d.yol:[...d.yol].reverse():null};

@@ -1,5 +1,19 @@
 import type {Olay} from './icerik';
+
 export const EK_OLAYLAR:Olay[]=[
+ {id:'tipi',baslik:'Beyaz Karanlık',yer:['kar'],metin:'Rüzgâr karı yandan savuruyor. Önündeki hayvanın kuyruğunu göremiyorsun.',secenekler:[
+  {etiket:'Hayvanları çember yap, bekle',ipucu:'Bugün durursun, 2 erzak gider',iyi:{metin:'Hayvanlar birbirine sokuldu, sen de aralarına. Sabah gökyüzü tertemizdi.',etki:{dur:true,erzak:-2}}},
+  {etiket:'Ateş yak, yükten feda et',ipucu:'Yükün onda biri yanar, herkes ısınır',iyi:{metin:'Pahalı bir ateşti ama güzel yandı.',etki:{yukKaybi:.1,yorgunluk:-15}}},
+  {etiket:'İze güven, yürü',ipucu:'Kaybolursan hayvanlar bitkin düşer',zar:{beceri:'surus',taban:.4},iyi:{metin:'İz seni bir çoban kulübesine çıkardı. Çorba hazırdı.',etki:{puan:1,erzak:2,xp:'surus'}},kotu:{metin:'Üç saat sonra kendi ayak izlerini buldun.',etki:{yorgunluk:26,saglik:-8}}}]},
+ {id:'kurt',baslik:'Karda Gözler',yer:['kar'],metin:'Ateşin dışında, kar hizasında altı çift göz parlıyor. Hayvanlar ipini zorluyor.',secenekler:[
+  {etiket:'Erzaktan pay at',ipucu:'4 erzak gider',iyi:{metin:'Yediler, sana baktılar, gittiler. Medeni bir alışverişti.',etki:{erzak:-4}}},
+  {etiket:'Meşaleyle üstlerine yürü',ipucu:'Tutmazsa hayvan yaralanır',zar:{beceri:'bakim',taban:.5},iyi:{metin:'Geri çekildiler. Hayvanlar bunu unutmayacak.',etki:{puan:1,xp:'bakim'}},kotu:{metin:'Biri arkadan dolanmış.',etki:{saglik:-16}}}]},
+ {id:'muson',baslik:'Gök Delindi',yer:['orman'],metin:'Yağmur öyle bir indi ki patika dereye döndü. Tekerlekler gömülüyor.',secenekler:[
+  {etiket:'Yükü sırtla, arabayı boşalt',ipucu:'Üstün başın gider, hayvanlar yorulur',iyi:{metin:'Akşama her yerin çamurdu ama her şey kuruydu.',etki:{bakim:-35,yorgunluk:12}}},
+  {etiket:'Dal kesip yol döşe',ipucu:'Tutmazsa bugün buradasın',zar:{beceri:'surus',taban:.5},iyi:{metin:'Yolun iyi oldu. Arkandan geçenler sana dua etti.',etki:{itibar:5,xp:'surus'}},kotu:{metin:'Dallar da gömüldü.',etki:{dur:true,yorgunluk:10}}}]},
+ {id:'sifaci',baslik:'Ormandaki Şifacı',yer:['orman'],metin:'Yaprak çatılı bir kulübeden yaşlı bir kadın çıkıyor. Hayvanlarına uzun uzun bakıyor.',secenekler:[
+  {etiket:'Merhemini al',ipucu:'5 sikke, hayvanlar iyileşir',iyi:{metin:'Kokusu korkunçtu, işe yaradı.',etki:{kredi:-5,saglik:15,yorgunluk:-15}}},
+  {etiket:'Erzak karşılığı dinle',ipucu:'3 erzak gider, bir şey öğrenirsin',iyi:{metin:'Hangi yaprağın yorgunluğu aldığını öğrendin. Hangisinin öldürdüğünü de.',etki:{erzak:-3,xp:'bakim'}}}]},
  {id:'firtina',baslik:'Deniz Kabarıyor',yer:['deniz'],metin:'Bulutlar ufka değiyor. Kaptan sana bakıyor, sen yüke bakıyorsun.',secenekler:[
   {etiket:'Ağır balyaları denize at',ipucu:'Yükün beşte biri gider, tekne rahatlar',iyi:{metin:'Tekne doğruldu. Balyalar bir süre peşinizden geldi, sonra vazgeçti.',etki:{yukKaybi:.2}}},
   {etiket:'Yelkeni kıs, dayan',ipucu:'Tutmazsa daha çok yük gider',zar:{beceri:'surus',taban:.45},iyi:{metin:'Sabah deniz hiçbir şey olmamış gibi davrandı.',etki:{puan:1,xp:'surus'}},kotu:{metin:'Ambara su girdi. Islanan mal, artık mal değil.',etki:{yukKaybi:.35,saglik:-6}}}]},

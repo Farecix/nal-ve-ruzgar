@@ -1,4 +1,4 @@
-# Nal ve Rüzgâr (taslak 0.2)
+# Nal ve Rüzgâr (taslak 0.3)
 
 Motorun hiç icat edilmediği kurgu dünya Yedirüzgâr'da geçen ticaret ve strateji oyunu. Tek kişi, aynı ekranda 2-4 kişi ya da claude.ai sayfasında online oynanır.
 
@@ -26,14 +26,20 @@ Node.js 20 veya üstü (harita üretmek için 22.18 veya üstü) gerekir.
 | `scripts/harita-uret.ts` | Dünyayı altıgen oyun verisine çevirir |
 | `src/arayuz/oda.ts` | Online oda (claude.ai sayfasının ortak veri deposu) |
 
-## Blender modeli ekleme
-1. Modeli glTF Binary (`.glb`) olarak dışa aktar.
-2. `src/assets/models/` içine şu adlardan biriyle koy. Kod değişikliği gerekmez, taslak modelin yerine geçer.
-   - Araçlar: `araba`, `deve`, `ulak`, `okuz`, `balon`, `gemi`, `merkez`
-   - Şehirler: `nal kuz ard kum tuz kor kar sel gok ipe saf bah keh mer inc fen sis`
-3. Ölçü: 1 Blender birimi = bir altıgenin genişliği. Araç yaklaşık 0,5 birim uzunlukta, şehir en fazla 0,9 birim genişlikte olsun.
-4. Merkez noktası yerde (0,0,0). Araçlar +X yönüne baksın. "+Y Up" seçeneği açık kalsın.
-5. Hedef: araç başına 3.000, şehir başına 8.000 üçgenin altı.
+## Blender modelleri
+Oyundaki bütün araçlar, şehirler, kasabalar ve ağaçlar Blender'da üretildi.
+
+- `blender/nal-ve-ruzgar.blend`: 29 modelin hepsi, animasyonlarıyla. Blender 5 ile aç.
+- `blender/modeller.py`: modelleri üreten betik. `pip install bpy` sonrası `npm run modeller` hepsini yeniden üretir ve elle değiştirdiğin `.glb` dosyalarının üstüne yazar.
+
+Kendi modelini kullanmak için:
+1. glTF Binary (`.glb`) olarak dışa aktar ve `src/assets/models/` içindeki aynı adlı dosyayla değiştir.
+   - Araçlar: `araba deve ulak okuz balon gemi merkez`
+   - Şehirler: `nal kuz ard kum tuz kor kar sel gok ipe saf bah keh mer`, kasabalar: `inc fen sis`
+   - Ağaçlar (tek nesne): `palmiye tropik cam yesilcam kaktus`
+2. Ölçü: 1 birim = bir altıgenin genişliği. Merkez yerde. Araçlar +X yönüne bakar, limanların iskelesi -Y yönündedir.
+3. Animasyonlar NLA izi olarak `dur` ve `yuru` adını taşırsa kendiliğinden oynar.
+4. Köşe rengi mor (1, 0, 1) olan yerler oyuncunun rengini alır.
 
 ## Siteyi güncelleme
 Oyunun oynanan sürümü `gh-pages` dalındaki `index.html` dosyasıdır. `npm run build` sonrası oluşan `dist/index.html` oraya kopyalanınca site kendiliğinden yenilenir.
