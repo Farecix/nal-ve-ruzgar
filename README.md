@@ -1,9 +1,9 @@
-# Nal ve Rüzgâr (taslak 0.1)
+# Nal ve Rüzgâr (taslak 0.2)
 
-Motorun hiç icat edilmediği alternatif 2026'da geçen ticaret ve strateji oyunu.
+Motorun hiç icat edilmediği kurgu dünya Yedirüzgâr'da geçen ticaret ve strateji oyunu. Tek kişi, aynı ekranda 2-4 kişi ya da claude.ai sayfasında online oynanır.
 
 ## Çalıştırma
-Node.js 20 veya üstü gerekir.
+Node.js 20 veya üstü (harita üretmek için 22.18 veya üstü) gerekir.
 
     npm install
     npm run dev      # tarayıcıda açılır, dosya değişince yenilenir
@@ -18,13 +18,15 @@ Node.js 20 veya üstü gerekir.
 | `src/motor/` | Oyun kuralları, görüntüden bağımsız |
 | `src/sahne/` | 3D ve 2D harita, taslak modeller |
 | `src/arayuz/` | Paneller, sesler, oyun akışı |
-| `scripts/harita-uret.mjs` | Haritayı gerçek kıyılardan üretir (`npm run harita`) |
+| `src/motor/dunya.ts` | Kıtaların, dağların ve nehirlerin biçimi. Değiştirince `npm run harita` çalıştır |
+| `scripts/harita-uret.ts` | Dünyayı altıgen oyun verisine çevirir |
+| `src/arayuz/oda.ts` | Online oda (claude.ai sayfasının ortak veri deposu) |
 
 ## Blender modeli ekleme
 1. Modeli glTF Binary (`.glb`) olarak dışa aktar.
 2. `src/assets/models/` içine şu adlardan biriyle koy. Kod değişikliği gerekmez, taslak modelin yerine geçer.
-   - Araçlar: `araba`, `deve`, `ulak`, `okuz`, `balon`, `gemi`, `tren`, `merkez`
-   - Şehirler: `ist tbs bak bgt dub thr smk ksg alm krc del bom bkk sin xia sha`
+   - Araçlar: `araba`, `deve`, `ulak`, `okuz`, `balon`, `gemi`, `merkez`
+   - Şehirler: `nal kuz ard kum tuz kor kar sel gok ipe saf bah keh mer inc fen sis`
 3. Ölçü: 1 Blender birimi = bir altıgenin genişliği. Araç yaklaşık 0,5 birim uzunlukta, şehir en fazla 0,9 birim genişlikte olsun.
 4. Merkez noktası yerde (0,0,0). Araçlar +X yönüne baksın. "+Y Up" seçeneği açık kalsın.
 5. Hedef: araç başına 3.000, şehir başına 8.000 üçgenin altı.
