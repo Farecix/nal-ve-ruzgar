@@ -2,6 +2,10 @@
 
 Motorun hiç icat edilmediği kurgu dünya Yedirüzgâr'da geçen ticaret ve strateji oyunu. Tek kişi, aynı ekranda 2-4 kişi ya da claude.ai sayfasında online oynanır.
 
+**Hemen oyna:** https://farecix.github.io/nal-ve-ruzgar/
+
+Online oda bu adreste çalışmaz, tek başına ve aynı ekranda modları çalışır.
+
 ## Çalıştırma
 Node.js 20 veya üstü (harita üretmek için 22.18 veya üstü) gerekir.
 
@@ -30,3 +34,6 @@ Node.js 20 veya üstü (harita üretmek için 22.18 veya üstü) gerekir.
 3. Ölçü: 1 Blender birimi = bir altıgenin genişliği. Araç yaklaşık 0,5 birim uzunlukta, şehir en fazla 0,9 birim genişlikte olsun.
 4. Merkez noktası yerde (0,0,0). Araçlar +X yönüne baksın. "+Y Up" seçeneği açık kalsın.
 5. Hedef: araç başına 3.000, şehir başına 8.000 üçgenin altı.
+
+## Siteyi güncelleme
+Oyunun oynanan sürümü `gh-pages` dalındaki `index.html` dosyasıdır. `npm run build` sonrası oluşan `dist/index.html` oraya kopyalanınca site kendiliğinden yenilenir.
