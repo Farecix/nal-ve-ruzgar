@@ -1,6 +1,6 @@
 # Nal ve Rüzgâr (taslak 0.3)
 
-Motorun hiç icat edilmediği kurgu dünya Yedirüzgâr'da geçen ticaret ve strateji oyunu. Tek kişi, aynı ekranda 2-4 kişi ya da claude.ai sayfasında online oynanır.
+Motorun hiç icat edilmediği kurgu dünya Yedirüzgâr'da geçen ticaret ve strateji oyunu. Tek kişi, aynı ekranda 2-4 kişi ya da online (oda koduyla, üyeliksiz) oynanır.
 
 **Hemen oyna:** https://farecix.github.io/nal-ve-ruzgar/
 
@@ -24,7 +24,8 @@ Node.js 20 veya üstü (harita üretmek için 22.18 veya üstü) gerekir.
 | `src/arayuz/` | Paneller, sesler, oyun akışı |
 | `src/motor/dunya.ts` | Kıtaların, dağların ve nehirlerin biçimi. Değiştirince `npm run harita` çalıştır |
 | `scripts/harita-uret.ts` | Dünyayı altıgen oyun verisine çevirir |
-| `src/arayuz/oda.ts` | Online oda (claude.ai sayfasının ortak veri deposu) |
+| `src/arayuz/oda.ts` | Online oda. claude.ai sayfasında ortak veri deposunu, diğer yerlerde `hat.ts`i kullanır |
+| `src/arayuz/hat.ts` | Hesapsız online bağlantı: herkese açık üç MQTT sunucusu, oda koduyla şifreli |
 
 ## Blender modelleri
 Oyundaki bütün araçlar, şehirler, kasabalar ve ağaçlar Blender'da üretildi.
