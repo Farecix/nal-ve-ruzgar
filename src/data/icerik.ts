@@ -1,7 +1,7 @@
 export type Beceri = 'konusma' | 'surus' | 'bakim' | 'piyasa';
-export interface Etki { kredi?: number; puan?: number; itibar?: number; yorgunluk?: number; saglik?: number; erzak?: number; yukKaybi?: number; dur?: boolean; bakim?: number; xp?: Beceri; /** Karanlık nam */ nam?: number }
+export interface Etki { kredi?: number; puan?: number; itibar?: number; yorgunluk?: number; saglik?: number; erzak?: number; yukKaybi?: number; dur?: boolean; bakim?: number; xp?: Beceri; /** Karanlık nam */ nam?: number; /** Zorla alınan para: yetmezse mala el konur, kalanı borç yazılır */ harac?: 'cete' | 'deniz' | 'kapi' }
 export interface Sonuc { metin: string; etki: Etki }
-export interface Secenek { /** Pis iş: seçilen rakibin başına bela açar */ suc?: { hedef: number; oran: number }; etiket: string; ipucu: string; zar?: { beceri: Beceri; taban: number }; iyi: Sonuc; kotu?: Sonuc }
+export interface Secenek { /** Eski bir borcun hesabı */ hesap?: { tur: string; yer: string }; /** Pis iş: seçilen rakibin başına bela açar */ suc?: { hedef: number; oran: number }; etiket: string; ipucu: string; zar?: { beceri: Beceri; taban: number }; iyi: Sonuc; kotu?: Sonuc }
 export interface Olay { id: string; baslik: string; metin: string; yer: ('yol' | 'arazi' | 'col' | 'bozkir' | 'hepsi' | 'deniz' | 'savas' | 'kar' | 'orman' | 'devriye')[]; secenekler: Secenek[] }
 
 export const OLAYLAR: Olay[] = [
@@ -9,13 +9,13 @@ export const OLAYLAR: Olay[] = [
     id: 'eskiya', baslik: 'Yol Kesenler', yer: ['yol', 'arazi'],
     metin: 'Dört atlı yolu kapatmış. En öndeki, geçiş ücreti topladıklarını söylüyor; makbuz sorunca biraz alınıyor.',
     secenekler: [
-      { etiket: 'Parayı ver, geç', ipucu: '105 sikke gider, yük güvende', iyi: { metin: 'Parayı iki kez saydılar, iyi yolculuklar dilediler. En azından kibardılar. Biri yüzünü uzun uzun inceledi.', etki: { kredi:-105, nam: 7 } } },
+      { etiket: 'Parayı ver, geç', ipucu: '105 sikke gider, yük güvende', iyi: { metin: 'Parayı iki kez saydılar, iyi yolculuklar dilediler. En azından kibardılar. Biri yüzünü uzun uzun inceledi.', etki: { kredi:-105, nam: 7, harac: 'cete' } } },
       { etiket: 'Lafla yumuşat', ipucu: 'Tutmazsa yükten pay alırlar', zar: { beceri: 'konusma', taban: 0.4 },
         iyi: { metin: 'Öndekinin amcasını tanıyormuşsun. Tanımıyorsun ama artık fark etmez.', etki: { puan: 1, xp: 'konusma' } },
-        kotu: { metin: 'Amcası yokmuş. Yükün bir kısmını indirip gittiler.', etki: { yukKaybi: 0.2, xp: 'konusma', nam: -2 } } },
+        kotu: { metin: 'Amcası yokmuş. Yükün bir kısmını indirip gittiler.', etki: { yukKaybi: 0.2, xp: 'konusma', nam: -2, harac: 'cete' } } },
       { etiket: 'Dizginleri şaklat, kaç', ipucu: 'Hayvanlar yorulur, araba devrilebilir', zar: { beceri: 'surus', taban: 0.45 },
         iyi: { metin: 'Toz bulutu dağıldığında arkanda yalnızca küfür sesleri kaldı.', etki: { yorgunluk: 15, puan: 2, xp: 'surus', nam: -7 } },
-        kotu: { metin: 'Araba hendeğe girdi. Yükün bir kısmı onlara, morluklar sana kaldı.', etki: { yorgunluk: 20, saglik: -10, yukKaybi: 0.15, xp: 'surus', nam: -4 } } },
+        kotu: { metin: 'Araba hendeğe girdi. Yükün bir kısmı onlara, morluklar sana kaldı.', etki: { yorgunluk: 20, saglik: -10, yukKaybi: 0.15, xp: 'surus', nam: -4, harac: 'cete' } } },
     ],
   },
   {
@@ -94,6 +94,7 @@ export const OLAYLAR: Olay[] = [
       { etiket: 'Balon kumaşını satın al', ipucu: 'Kâr da zarar da edebilirsin', zar: { beceri: 'piyasa', taban: 0.5 },
         iyi: { metin: 'Çadırcılar kumaşı kapıştı. Baloncu trenle dönmeye karar vermiş.', etki: { kredi:110, itibar: -2, xp: 'piyasa' } },
         kotu: { metin: 'Kumaş güve yeniğiymiş. Balonun neden indiği de anlaşıldı.', etki: { kredi:-72, xp: 'piyasa' } } },
+      { etiket: 'El salla, yoluna bak', ipucu: 'Hiçbir şey olmaz', iyi: { metin: 'O da sana el salladı. İkiniz de işinize döndünüz.', etki: {} } },
     ],
   },
   {
@@ -138,6 +139,7 @@ export const OLAYLAR: Olay[] = [
         iyi: { metin: 'Bir tüccar sana iyi bir alıcı fısıldadı. Horlama da ritmikti.', etki: { kredi:72, dur: true, yorgunluk: -12, xp: 'konusma' } },
         kotu: { metin: 'Tavla dostluğuna başladı, parasına bitti. Uyku da yarım kaldı.', etki: { kredi:-72, dur: true, yorgunluk: -5, xp: 'konusma' } } },
       { etiket: 'Çorbanı iç, devam et', ipucu: '22 sikke, gece yolu yorar', iyi: { metin: 'Çorba güzeldi. Hancı, yatağın daha da güzel olduğunu ima etti.', etki: { kredi:-22, saglik: 3, yorgunluk: 8 } } },
+      { etiket: 'Ahırda, samanın üstünde yat', ipucu: 'Bedava, ama üstün başın belli eder', iyi: { metin: 'Atlardan biri horluyordu. Muhtemelen atlardan biriydi.', etki: { dur: true, bakim: -20, yorgunluk: -8 } } },
     ],
   },
   {
@@ -168,7 +170,7 @@ export const OLAYLAR: Olay[] = [
       { etiket: 'Ek harcı öde', ipucu: '72 sikke, hemen geçersin', iyi: { metin: 'Üç damga, iki imza, bir iç çekiş. Yol açık.', etki: { kredi:-72 } } },
       { etiket: 'Yönetmeliği hatırlat', ipucu: 'Ters teperse ceza yersin', zar: { beceri: 'konusma', taban: 0.45 },
         iyi: { metin: 'Maddeyi ezbere okudun. Memur duygulandı, harcı da sildi.', etki: { itibar: 4, puan: 1, xp: 'konusma' } },
-        kotu: { metin: 'O madde değişmiş. Yenisini sana yavaş yavaş, cezasıyla okudu.', etki: { kredi:-125, itibar: -3, xp: 'konusma' } } },
+        kotu: { metin: 'O madde değişmiş. Yenisini sana yavaş yavaş, cezasıyla okudu.', etki: { kredi:-125, itibar: -3, xp: 'konusma', harac: 'kapi' } } },
       { etiket: 'Sıranı bekle', ipucu: 'Gün biter, 1 erzak gider', iyi: { metin: 'Akşama doğru mürekkep yeterince kurumuş sayıldı.', etki: { dur: true, erzak: -1, yorgunluk: -12 } } },
     ],
   },

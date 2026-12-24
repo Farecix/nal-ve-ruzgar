@@ -49,3 +49,8 @@ Oyunun oynanan sürümü `gh-pages` dalındaki `index.html` dosyasıdır. `npm r
 - **Şehirler** `scripts/harita-uret.ts` içindeki `S` tablosunda durur: yaklaşık yer, liman mı, kaç altıgen. Şehir merkezden araziye uyarak düzensiz büyür. Evler `ev_<iklim><0-2>.glb` modellerinden serpilir.
 - **Ülkeler** `src/data/veri.ts` içindeki `DEVLETLER`. Aynı ülkenin şehirleri tek damga, ortak pazar ve devriyeli yol paylaşır. `devlet:null` bağımsız demektir.
 - **Karanlık nam** `motor.ts` içinde `korsanNam`. `baskinUcret`, `baskinPay`, `kirliSecenek` ve `masaVar` ayarlarını belirler.
+
+## 0.5 ile gelenler
+- **Hamle süresi** `src/arayuz/kontrol.ts` içinde: `HAMLE_SURE` (90 sn), `AFK` (hareketsizlik cezası), `ATLA` (online'da cevap vermeyenin sırasının geçme süresi).
+- **Borçlar** `motor.ts` içinde `tahsil`, `borcYaz`, `hesapOlayi`. Olaylarda zorla alınan para `harac` alanıyla işaretlenir.
+- **Olay sıklığı** `olayYok`: turda en fazla bir olay, iki olay arasında en az bir boş gün.

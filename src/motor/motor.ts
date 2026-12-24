@@ -1,7 +1,7 @@
 // Oyun kuralları. Görüntüden tamamen bağımsız: tarayıcı olmadan da çalışır ve test edilir.
 // Dünya ortaktır: bütün oyuncular aynı pazarı, aynı stokları ve aynı olayları paylaşır.
 import {AYAR,MALLAR,MAL_IDLER,ARACLAR,ARAC_IDLER,SEHIRLER,SEHIR_IDLER,ORTAMLAR,KITAPLAR,HUYLAR,KIYAFETLER,HATLAR,DEVLETLER,ZEMIN,NADIRLER,IKLIMLER,YZ_ADLAR,type Zorluk,BECERI_AD,type MalId,type AracId,type SehirId,type KiyafetId,type KitapId,type HuyId,type DevletId,NAMLAR} from '../data/veri';
-import {OLAYLAR as O1,SORULAR,YOLDAS_ADLARI,HAYVAN_ADLARI,RAKIP_LAFLARI,type Beceri,type Etki,type Olay,type Secenek} from '../data/icerik';import {EK_OLAYLAR} from '../data/ekolay';
+import {OLAYLAR as O1,SORULAR,YOLDAS_ADLARI,HAYVAN_ADLARI,RAKIP_LAFLARI,type Beceri,type Etki,type Olay,type Secenek,type Sonuc} from '../data/icerik';import {EK_OLAYLAR} from '../data/ekolay';
 import {HIKAYE} from '../data/hikaye';
 import {SEHIR_KARE,KARE_SEHIR,OLAY_KARE,GUN,DURAK,YAKIN,YOL_KARE,LIMAN,arazi,adimBedeli,rota,denizGun,denizYolu,enYakinSehir,devletKare,kardes,IC_YOL,type Mod} from './harita';
 const OLAYLAR=[...O1,...EK_OLAYLAR];const HAYDUT=O1[0].id;
@@ -14,15 +14,18 @@ export interface Soylenti{id:number;gun:number;sehir:SehirId;kisi:string;metin:s
 export interface Nadir{id:number;ad:string;hikaye:string;gercek:number;istenen:number;odenen?:number;gorus:{gun:number;sehir:SehirId;metin:string}[]}
 export interface Paket{para?:number;mal?:MalId;adet?:number;nadir?:Nadir}
 export interface Mektup{id:number;kimden:number;kime:number;gun:number;varis:number;metin:string;ver:Paket;iste:{para?:number;mal?:MalId;adet?:number};bilgi?:Konu;/** Gizli ittifak teklifinin hedefi */ittifak?:number;durum:'yolda'|'bekliyor'|'kabul'|'ret'|'okundu'}
+/** Ödenemeyen haraç, ceza ya da ücret. İlgilisi seni bir dahaki görüşünde tahsil eder. */
+export interface Borc{tur:'cete'|'deniz'|'kapi'|'merkez'|'arabaci';yer:string;miktar:number;gun:number}
+export interface BitenIs{yer:SehirId;mal:MalId;adet:number;para:number;puan:number;itibar:number;gec:boolean}
 export interface Haber{gun:number;metin:string;tur:'haber'|'soylenti'|'iyi'|'kotu'|'rakip'}
 export interface Oyuncu{id:number;ad:string;renk:string;yz:boolean;para:number;puan:number;yer:number;kalan:number;birimler:Birim[];yuk:Partial<Record<MalId,{adet:number;ort:number;ucuz?:string}>>;erzak:number;
   beceri:Record<Beceri,number>;xp:Record<Beceri,number>;bilgelik:number;kitaplar:KitapId[];okunan:{id:KitapId;gun:number}|null;dolap:KiyafetId[];giysi:KiyafetId;bakim:number;itibar:Record<SehirId,number>;han:Record<SehirId,number>;gezilen:SehirId[];enZengin:number;teslim:number;
   sozlesmeler:Sozlesme[];bilgi:Partial<Record<SehirId,{gun:number;fiyat:Record<MalId,number>}>>;yoldas:Yoldas|null;sefer:{nereden:SehirId;nereye:SehirId;cikis:number;varis:number}|null;gemi:string|null;nadir:Nadir[];soylentiler:Soylenti[];haberler:Haber[];
-  hedef:number|null;hedefSehir:SehirId|null;pazarlik:{sehir:SehirId;gun:number;oran:number}|null;yolda:boolean;kaynak:Record<string,number>;izin:number[];soruGun:string;hanGun:string;sabotajGun:number;sorulan:number[];hikaye:number;motor:null|'duyur'|'sakla';tuzak:{sehir:SehirId;bit:number;ipucu:string}|null;tutum:Record<number,number>;kurnaz:boolean;/** Karanlık nam, 0-100 */korsanNam:number;ikramGun:number;/** Kapıda vurulan son ülke damgası */damga:DevletId|null;baskin:{bit:number;kim:number|null;oran:number;ipucu:string}|null;tutuklu:string|null}
+  hedef:number|null;hedefSehir:SehirId|null;pazarlik:{sehir:SehirId;gun:number;oran:number}|null;yolda:boolean;kaynak:Record<string,number>;izin:number[];soruGun:string;hanGun:string;sabotajGun:number;sorulan:number[];hikaye:number;motor:null|'duyur'|'sakla';tuzak:{sehir:SehirId;bit:number;ipucu:string}|null;tutum:Record<number,number>;kurnaz:boolean;/** Karanlık nam, 0-100 */korsanNam:number;ikramGun:number;/** Kapıda vurulan son ülke damgası */damga:DevletId|null;baskin:{bit:number;kim:number|null;oran:number;ipucu:string}|null;tutuklu:string|null;borclar:Borc[];/** Penceresi henüz gösterilmemiş teslimatlar */bitenIs:BitenIs[];/** Son yol olayının günü */olayGun:number}
 export interface SehirD{stok:Record<MalId,number>;dalga:Record<MalId,number>;yapi:Record<MalId,number>;hayvan:Partial<Record<AracId,number>>;isler:Sozlesme[];proje:number|null;adaylar:Yoldas[];agizlar:{ad:string;guven:number}[];defter:{gun:number;kim:number;mal:MalId;adet:number}[];nadir:Nadir|null}
 export interface Piyasa{sehir:SehirId;mal:MalId;carpan:number;bas:number;bit:number}
 export interface Gundem{id:number;tur:'gerginlik'|'savas'|'baris'|'kuraklik'|'salgin'|'bolluk'|'korsan'|'fuar'|'gocuk'|'tipi'|'muson';baslik:string;metin:string;bas:number;bit:number;devlet:DevletId[];sehir?:SehirId}
-export interface Durum{surum:4;kurulum:{insan:Kurulum[];yz:number};zorluk:Zorluk;ittifaklar:{a:number;b:number;hedef:number;bit:number}[];rng:number;gun:number;ruzgar:number;sira:number;oyuncular:Oyuncu[];sehirler:Record<SehirId,SehirD>;piyasa:Piyasa[];gundem:Gundem[];gecmis:{gun:number;metin:string}[];mektuplar:Mektup[];ekilen:{sehir:SehirId;konu:Konu;kim:number;bit:number}[];merkezler:{kare:number;sahip:number;gun:number}[];
+export interface Durum{surum:5;kurulum:{insan:Kurulum[];yz:number};zorluk:Zorluk;ittifaklar:{a:number;b:number;hedef:number;bit:number}[];rng:number;gun:number;ruzgar:number;sira:number;oyuncular:Oyuncu[];sehirler:Record<SehirId,SehirD>;piyasa:Piyasa[];gundem:Gundem[];gecmis:{gun:number;metin:string}[];mektuplar:Mektup[];ekilen:{sehir:SehirId;konu:Konu;kim:number;bit:number}[];merkezler:{kare:number;sahip:number;gun:number}[];
   guvercin:{kim:number;sehir:SehirId;varis:number;kayip:boolean}[];kareGun:Record<number,number>;sonOlaylar:string[];sayac:number;bitti:number|null}
 export const sans=(d:Durum)=>{d.rng=(d.rng+0x6D2B79F5)|0;let t=Math.imul(d.rng^d.rng>>>15,1|d.rng);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const sec=<T,>(d:Durum,a:readonly T[])=>a[Math.floor(sans(d)*a.length)];const sinir=(x:number,a:number,b:number)=>Math.max(a,Math.min(b,x));const kucuk=(s:string)=>s.toLocaleLowerCase('tr');
@@ -38,19 +41,35 @@ export interface Kurulum{ad:string;sehir:SehirId}
 const RENK=['#e2572b','#2f7fb5','#7b5aa6','#3b8f5a'];
 const AGIZ=['Tek dişli Rıfat','Balıkçı Sevda','Sarhoş Kaptan','Terzi Muhlis','Çaycı Zehra','Eski asker Bora','Falcı Mürvet','Hamal Dursun','Kâtip Emin','Şarkıcı Lale','Nalbant Cevat','Dul Hatice','Kumarbaz Ferit','Postacı İrfan','Aşçı Güllü','Genç Tahsin'];
 export function yeniOyun(insan:Kurulum[],yz=2,tohum=Date.now()|0,zorluk:Zorluk=1):Durum{
-  const d={surum:4,kurulum:{insan:insan.map(i=>({ad:i.ad,sehir:i.sehir})),yz},zorluk,ittifaklar:[],rng:tohum,gun:1,ruzgar:0,sira:0,oyuncular:[],piyasa:[],gundem:[],gecmis:[],mektuplar:[],ekilen:[],merkezler:[],guvercin:[],kareGun:{},sonOlaylar:[],sayac:0,bitti:null} as unknown as Durum;
+  const d={surum:5,kurulum:{insan:insan.map(i=>({ad:i.ad,sehir:i.sehir})),yz},zorluk,ittifaklar:[],rng:tohum,gun:1,ruzgar:0,sira:0,oyuncular:[],piyasa:[],gundem:[],gecmis:[],mektuplar:[],ekilen:[],merkezler:[],guvercin:[],kareGun:{},sonOlaylar:[],sayac:0,bitti:null} as unknown as Durum;
   d.ruzgar=sans(d)*Math.PI*2;
   d.sehirler=kayit(SEHIR_IDLER,k=>({stok:kayit(MAL_IDLER,()=>AYAR.stokNormal-2+Math.floor(sans(d)*5)),dalga:kayit(MAL_IDLER,()=>.94+sans(d)*.12),yapi:kayit(MAL_IDLER,m=>sinir((IKLIMLER[SEHIRLER[k].iklim].mal[m]??1)*(SEHIRLER[k].ucuz.includes(m)?.76:SEHIRLER[k].pahali.includes(m)?1.26:1)*(.92+sans(d)*.16),.45,1.75)),hayvan:{...SEHIRLER[k].hayvan},isler:[],proje:null,adaylar:[],agizlar:[0,1,2].map(()=>({ad:sec(d,AGIZ),guven:.3+sans(d)*.62})),defter:[],nadir:null}));
   // Ticaret anlaşması: aynı ülkenin şehirlerinde bolluk ve kıtlık birbirine benzer
   for(const v of Object.keys(DEVLETLER) as DevletId[]){const l=SEHIR_IDLER.filter(k=>SEHIRLER[k].devlet===v);for(const m of MAL_IDLER){const o=l.reduce((t,k)=>t+d.sehirler[k].yapi[m],0)/l.length;for(const k of l)d.sehirler[k].yapi[m]=o*.6+d.sehirler[k].yapi[m]*.4}}
   for(const k of SEHIR_IDLER)isleriYenile(d,k);
   const kur=(id:number,a:string,yz:boolean,s:SehirId):Oyuncu=>({id,ad:a,renk:RENK[id],yz,para:AYAR.baslangicPara,puan:0,yer:SEHIR_KARE[s],kalan:0,birimler:[yeniBirim(d,'araba')],yuk:{},erzak:8,beceri:{konusma:0,surus:0,bakim:0,piyasa:0},xp:{konusma:0,surus:0,bakim:0,piyasa:0},bilgelik:0,
-    kitaplar:[],okunan:null,dolap:['gunluk'],giysi:'gunluk',bakim:90,itibar:kayit(SEHIR_IDLER,()=>0),han:kayit(SEHIR_IDLER,k=>k===s?25:0),gezilen:[s],enZengin:AYAR.baslangicPara,teslim:0,sozlesmeler:[],bilgi:{},yoldas:null,sefer:null,gemi:null,nadir:[],soylentiler:[],haberler:[],hedef:null,hedefSehir:null,pazarlik:null,yolda:false,kaynak:{},izin:[],soruGun:'',hanGun:'',sabotajGun:-9,sorulan:[],hikaye:0,motor:null,tuzak:null,tutum:{},kurnaz:sans(d)<.5,korsanNam:0,ikramGun:-9,damga:null,baskin:null,tutuklu:null});
+    kitaplar:[],okunan:null,dolap:['gunluk'],giysi:'gunluk',bakim:90,itibar:kayit(SEHIR_IDLER,()=>0),han:kayit(SEHIR_IDLER,k=>k===s?25:0),gezilen:[s],enZengin:AYAR.baslangicPara,teslim:0,sozlesmeler:[],bilgi:{},yoldas:null,sefer:null,gemi:null,nadir:[],soylentiler:[],haberler:[],hedef:null,hedefSehir:null,pazarlik:null,yolda:false,kaynak:{},izin:[],soruGun:'',hanGun:'',sabotajGun:-9,sorulan:[],hikaye:0,motor:null,tuzak:null,tutum:{},kurnaz:sans(d)<.5,korsanNam:0,ikramGun:-9,damga:null,baskin:null,tutuklu:null,borclar:[],bitenIs:[],olayGun:-9});
   insan.forEach((h,i)=>d.oyuncular.push(kur(i,h.ad,false,h.sehir)));const bosS=(['saf','sel','nal','mer','kar'] as SehirId[]).filter(s=>!insan.some(h=>h.sehir===s));
   const adlar=[...YZ_ADLAR];for(let i=0;i<yz&&d.oyuncular.length<4;i++){const[ad]=adlar.splice(Math.floor(sans(d)*adlar.length),1);const p=kur(d.oyuncular.length,ad,true,bosS[i]);if(zorluk===2)p.para+=150;d.oyuncular.push(p)}
   for(const p of d.oyuncular){for(const q of d.oyuncular)if(q!==p)p.tutum[q.id]=Math.floor(sans(d)*40)-15;p.kalan=gunlukHamle(d,p).toplam;
     if(!p.yz){for(const k of SEHIR_IDLER)p.bilgi[k]={gun:-20,fiyat:kayit(MAL_IDLER,m=>Math.max(1,Math.round(MALLAR[m].taban*d.sehirler[k].yapi[m]*(.8+sans(d)*.4))))};bilgiYaz(d,p,enYakinSehir(p.yer));haber(p,1,`Cebinde ${p.para} sikke, elinde yaşlı bir araba var. Hedef ${AYAR.hedefPuan} puan.`)}}
   adaylariYenile(d);for(const k of SEHIR_IDLER)if(sans(d)<.35)nadirKoy(d,k);return d}
+
+/** 0.4 kayıtlarını yeni alanlarla tamamlar. Tanımadığı sürüme dokunmaz. */
+export function yukselt(d:Durum){if((d.surum as number)===4){d.surum=5;for(const p of d.oyuncular){p.borclar??=[];p.bitenIs??=[];p.olayGun??=-9}}return d.surum===5}
+
+/* ---------- borç ---------- */
+export const borcYaz=(d:Durum,p:Oyuncu,tur:Borc['tur'],yer:string,miktar:number)=>{if(miktar<1)return;const b=p.borclar.find(x=>x.tur===tur&&x.yer===yer);if(b){b.miktar+=miktar;b.gun=d.gun}else p.borclar.push({tur,yer,miktar,gun:d.gun})};
+/** Borcun parası yettiği kadarını alır */
+function borcAl(d:Durum,p:Oyuncu,tur:Borc['tur'],yer:string){const b=p.borclar.find(x=>x.tur===tur&&x.yer===yer&&x.gun<d.gun);if(!b)return 0;const n=Math.min(p.para,b.miktar);p.para-=n;b.miktar-=n;if(b.miktar<1)p.borclar=p.borclar.filter(x=>x!==b);return n}
+export const kapiYeri=(s:SehirId)=>SEHIRLER[s].devlet??s;
+export const borcAd=(d:Durum,b:Borc)=>b.tur==='cete'?`${SEHIRLER[b.yer as SehirId].ad} çevresindeki yol kesenler`:b.tur==='deniz'?'Bayraksız tekneler':b.tur==='kapi'?`${DEVLETLER[b.yer as DevletId]?.ad??SEHIRLER[b.yer as SehirId].ad} kapıları`:b.tur==='merkez'?`${d.oyuncular[+b.yer].ad}, geçiş ücreti`:'Yaşlı arabacı';
+/** Zorla tahsilat: önce para, sonra değerinin altında sayılan mal, kalanı deftere */
+function tahsil(d:Durum,p:Oyuncu,miktar:number,tur:'cete'|'deniz'|'kapi'){const odenen=Math.min(p.para,miktar);p.para-=odenen;let kalan=miktar-odenen;const alinan:Partial<Record<MalId,number>>={};const deger=(m:MalId)=>MALLAR[m].taban*.6;
+  while(kalan>4){const l=MAL_IDLER.filter(m=>p.yuk[m]).sort((a,b)=>deger(a)-deger(b));if(!l.length)break;const m=l.find(m=>deger(m)>=kalan)??l[l.length-1];if(--p.yuk[m]!.adet<1)delete p.yuk[m];alinan[m]=(alinan[m]??0)+1;kalan-=deger(m)}
+  kalan=kalan>4?Math.round(kalan):0;const s=enYakinSehir(p.yer);if(kalan)borcYaz(d,p,tur,tur==='cete'?s:tur==='deniz'?'deniz':devletKare(p.yer)??s,kalan);
+  const mal=Object.entries(alinan).map(([m,n])=>`${n} ${kucuk(MALLAR[m as MalId].ad)}`).join(', ');const metin=odenen>=miktar?'':` ${odenen?`Cebindeki ${odenen} sikke yetmedi.`:'Cebinde tek sikke yoktu.'}${mal?` Mala el koydular: ${mal}.`:''}${kalan?` ${kalan} sikkelik hesabın kaldı. Seni buralarda yine görürlerse unutmamış olacaklar.`:''}`;
+  if(metin)haber(p,d.gun,metin.trim(),'kotu');return{odenen,metin}}
 
 /* ---------- kervan ---------- */
 export const huy=(p:Oyuncu,h:HuyId)=>!!p.yoldas?.huylar.includes(h);
@@ -60,6 +79,8 @@ export const hiz=(p:Oyuncu)=>Math.min(...p.birimler.map(b=>ARACLAR[b.tur].hareke
 export function gunlukHamle(d:Durum,p:Oyuncu,yer=p.yer){const k:{ad:string;v:number}[]=[{ad:'Kervanın hızı',v:hiz(p)}],m=mod(p);
   if(!KARE_SEHIR[yer]&&m!=='balon'){if(d.merkezler.some(x=>x.kare===yer&&x.sahip===p.id))k.push({ad:'Kendi merkezinde dinlendin',v:1});else if(!YOL_KARE.has(yer)){const z=ZEMIN[arazi[yer]];if(z&&!(z.uygun&&p.birimler.every(b=>b.tur===z.uygun)))k.push({ad:arazi[yer]==='k'?'Kar soğuğunda geceledin':`${z.ad}${arazi[yer]==='a'?'nda':arazi[yer]==='c'?'de':arazi[yer]==='n'?'nda':arazi[yer]==='t'?'ta':'da'} geceledin`,v:z.hamle-(arazi[yer]==='k'&&gundemde(d,'tipi').length?1:0)})}}
   if(p.birimler.some(b=>b.yorgun>70))k.push({ad:'Yorgun hayvan var',v:-1});return{kalem:k,toplam:Math.max(1,k.reduce((t,x)=>t+x.v,0))}}
+/** Bir hayvan alınır ya da satılırsa kervanın yeni hızı, yükü ve arazi ayrıcalığı */
+export function kervanSonra(p:Oyuncu,ekle?:AracId,cikar?:number){const b=p.birimler.filter(x=>x.id!==cikar);if(ekle)b.push({id:-1,tur:ekle,ad:'',yas:0,saglik:100,yorgun:0});const q={...p,birimler:b},eski=mod(p),yeni=mod(q);return{hiz:hiz(q),yuk:kapasite(q),erzak:erzakTuketim(q),kayip:eski!==yeni&&eski!=='kara'?eski:null,kazanc:eski!==yeni&&yeni!=='kara'?yeni:null}}
 export const kapasite=(p:Oyuncu)=>p.birimler.reduce((t,b)=>t+ARACLAR[b.tur].yuk,0);
 export const doluluk=(p:Oyuncu)=>MAL_IDLER.reduce((t,m)=>t+(p.yuk[m]?.adet??0),0)+p.sozlesmeler.reduce((t,s)=>t+s.adet,0);
 export const bos=(p:Oyuncu)=>kapasite(p)-doluluk(p);
@@ -145,9 +166,9 @@ export function isAl(d:Durum,p:Oyuncu,id:number){const s=sehirde(p);if(!s)return
 export const damgali=(p:Oyuncu,s:SehirId)=>!!SEHIRLER[s].devlet&&p.damga===SEHIRLER[s].devlet;
 export const girisUcreti=(d:Durum,p:Oyuncu,s:SehirId)=>huy(p,'hesapci')||SEHIRLER[s].kasaba||damgali(p,s)?0:Math.round(AYAR.girisUcreti*(savasta(d,s)?2:1)*(p.korsanNam>=60?1.5:1));
 export const ziyaretPuan=(s:SehirId)=>SEHIRLER[s].kasaba?1:AYAR.ziyaretPuan;
-export function sehreVar(d:Durum,p:Oyuncu){const s=sehirde(p);if(!s)return;p.yolda=false;p.hedef=null;{const g=Math.min(p.para,girisUcreti(d,p,s)),v=SEHIRLER[s].devlet;p.para-=g;if(v&&p.damga!==v){p.damga=v;haber(p,d.gun,`Kapıda ${DEVLETLER[v].ad} damgası vuruldu${g?`, ${g} sikke`:''}. Aynı bayrağın öbür şehirlerinde yeniden ödemezsin.`)}}const ad=SEHIRLER[s].ad;
+export function sehreVar(d:Durum,p:Oyuncu){const s=sehirde(p);if(!s)return;p.yolda=false;p.hedef=null;{const eski=borcAl(d,p,'kapi',kapiYeri(s));if(eski)haber(p,d.gun,`Kapıdaki kâtip defterde adını buldu. Eski hesabın için ${eski} sikke aldı.`,'kotu');const u=girisUcreti(d,p,s),g=Math.min(p.para,u),v=SEHIRLER[s].devlet;p.para-=g;if(u>g&&!p.yz){borcYaz(d,p,'kapi',kapiYeri(s),u-g);haber(p,d.gun,`Giriş ücretine paran yetmedi. ${u-g} sikke kapı defterine borç yazıldı.`,'kotu')}if(v&&p.damga!==v){p.damga=v;haber(p,d.gun,`Kapıda ${DEVLETLER[v].ad} damgası vuruldu${g?`, ${g} sikke`:''}. Aynı bayrağın öbür şehirlerinde yeniden ödemezsin.`)}}const ad=SEHIRLER[s].ad;
   if(!p.gezilen.includes(s)){p.gezilen.push(s);const zp=ziyaretPuan(s);puanVer(d,p,zp,'Yeni şehir');haber(p,d.gun,`${ad} kapıları ilk kez sana açıldı. +${zp} puan`,'iyi')}
-  for(const i of [...p.sozlesmeler])if(i.nereye===s){p.sozlesmeler=p.sozlesmeler.filter(x=>x!==i);const gec=d.gun>i.son;p.para+=gec?Math.round(i.odul*.5):i.odul;p.teslim++;if(!gec)puanVer(d,p,i.puan,'Sözleşme');itibarDegis(p,s,gec?-12:9);
+  for(const i of [...p.sozlesmeler])if(i.nereye===s){p.sozlesmeler=p.sozlesmeler.filter(x=>x!==i);const gec=d.gun>i.son;const kazanc=gec?Math.round(i.odul*.5):i.odul,once=p.itibar[s];p.para+=kazanc;p.teslim++;if(!gec)puanVer(d,p,i.puan,'Sözleşme');itibarDegis(p,s,gec?-12:9);if(!p.yz)p.bitenIs.push({yer:s,mal:i.mal,adet:i.adet,para:kazanc,puan:gec?0:i.puan,itibar:p.itibar[s]-once,gec});
     haber(p,d.gun,gec?`${i.adet} ${MALLAR[i.mal].ad} geç vardı. Yarım ödeme aldın, ${ad} bunu unutmaz.`:`${i.adet} ${MALLAR[i.mal].ad} zamanında teslim. +${i.odul} sikke, +${i.puan} puan`,gec?'kotu':'iyi')}
   if(p.tuzak&&p.tuzak.sehir===s){if(d.gun<=p.tuzak.bit){for(const b of p.birimler)b.yorgun=Math.min(100,b.yorgun+28);haber(p,d.gun,p.tuzak.ipucu,'kotu')}p.tuzak=null}
   p.enZengin=Math.max(p.enZengin,p.para);if(!p.yz)bilgiYaz(d,p,s)}
@@ -158,15 +179,30 @@ export const rotaBul=(d:Durum,p:Oyuncu,h:number)=>rota(p.yer,h,mod(p),d.ruzgar);
 /** Rotanın her karesine hangi gün varılacağı */
 export function rotaPlan(d:Durum,p:Oyuncu,y:number[]){let k=p.kalan,g=1;const m=mod(p);return y.map((h,i)=>{if(!i)return 1;const b=adimBedeli(y[i-1],h,m,d.ruzgar);if(b>k+1e-6){g++;k=Math.max(b,gunlukHamle(d,p,y[i-1]).toplam)}k-=b;return g})}
 export function adim(d:Durum,p:Oyuncu,h:number){const b=adimBedeli(p.yer,h,mod(p),d.ruzgar);if(b>p.kalan+1e-6||p.sefer)return false;p.kalan-=b;p.yer=h;p.yolda=true;
-  const m=d.merkezler.find(x=>x.kare===h&&x.sahip!==p.id);if(m&&!d.oyuncular[m.sahip].izin.includes(p.id)&&!muttefik(d,m.sahip,p.id)){const u=Math.min(p.para,AYAR.gecisUcreti),o=d.oyuncular[m.sahip];p.para-=u;o.para+=u;haber(o,d.gun,`${p.ad} merkezinden geçti: +${u} sikke`,'iyi');haber(p,d.gun,`${o.ad} merkezine ${u} sikke geçiş ücreti ödedin.`,'kotu')}return true}
+  const m=d.merkezler.find(x=>x.kare===h&&x.sahip!==p.id);if(m&&!d.oyuncular[m.sahip].izin.includes(p.id)&&!muttefik(d,m.sahip,p.id)){const o=d.oyuncular[m.sahip],eski=borcAl(d,p,'merkez',String(o.id)),n=Math.min(p.para,AYAR.gecisUcreti),u=n+eski;p.para-=n;o.para+=u;if(n<AYAR.gecisUcreti&&!p.yz)borcYaz(d,p,'merkez',String(o.id),AYAR.gecisUcreti-n);haber(o,d.gun,`${p.ad} merkezinden geçti: +${u} sikke`,'iyi');haber(p,d.gun,`${o.ad} merkezine ${u} sikke geçiş ücreti ödedin.${n<AYAR.gecisUcreti?' Kalanını borç yazdılar.':''}`,'kotu')}return true}
 const YER:Record<string,string>={o:'bozkir',b:'bozkir',c:'col',k:'kar',a:'orman'};
 function olaySec(d:Durum,yer:string[],yalniz=false):Olay{const u=OLAYLAR.filter(o=>o.yer.some(y=>yer.includes(y)||(!yalniz&&y==='hepsi'))),y=u.filter(o=>!d.sonOlaylar.includes(o.id));const o=sec(d,y.length?y:u);d.sonOlaylar=[o.id,...d.sonOlaylar].slice(0,9);return o}
-export function kareOlayi(d:Durum,p:Oyuncu):Olay|null{if(!KARE_SEHIR[p.yer]&&gundemde(d,'savas',devletKare(p.yer)).length&&sans(d)<.06)return olaySec(d,['savas'],true);if(!OLAY_KARE.includes(p.yer)||d.gun-(d.kareGun[p.yer]??-99)<7)return null;d.kareGun[p.yer]=d.gun;/* Devriyeli yolda yol kesen olmaz */if(guvenli(d,p.yer)){if(sans(d)<.3)return olaySec(d,['devriye'],true);for(;;){const o=olaySec(d,['yol']);if(o.id!==HAYDUT)return o}}return kirliSecenek(d,p,olaySec(d,['yol']))}
+/** Bir olaydan sonraki gün yol sakindir: turda en fazla bir olay, iki olay arasında en az bir boş gün */
+const olayYok=(d:Durum,p:Oyuncu)=>d.gun-p.olayGun<2;const olayVar=(d:Durum,p:Oyuncu,o:Olay|null)=>{if(o)p.olayGun=d.gun;return o};
+export const kareOlayi=(d:Durum,p:Oyuncu)=>olayYok(d,p)?null:olayVar(d,p,kareOlayi0(d,p));export const geceOlayi=(d:Durum,p:Oyuncu)=>olayYok(d,p)?null:olayVar(d,p,geceOlayi0(d,p));
+/** Ödenmemiş haracı olanı aynı bölgede tanırlar */
+export function hesapOlayi(d:Durum,p:Oyuncu,b:Borc):Olay{const deniz=b.tur==='deniz',tur=b.tur as 'cete'|'deniz',hesap={tur:b.tur,yer:b.yer},m=b.miktar;return{id:'eski-hesap',baslik:'Eski Hesap',yer:[],metin:deniz?'Bayraksız tekne bu kez hiç gülümsemeden yanaşıyor. Birinin elinde bir defter var, defterde de senin adın.':'Tanıdık atlılar tepeden iniyor. Öndeki, geçen sefer yarım kalan bir konu olduğunu söylüyor.',secenekler:[
+  {etiket:'Hesabı kapat',ipucu:`${m} sikke`,hesap,iyi:{metin:'Defterdeki satırın üstünü çizdiler.',etki:{kredi:-m,nam:4,harac:tur}}},
+  {etiket:deniz?'Yelkenleri aç, kaç':'Dizginleri şaklat, kaç',ipucu:'Kurtulursan borç büyür, yakalanırsan daha çok alırlar',hesap,zar:{beceri:'surus',taban:.4},iyi:{metin:'Arkanda kaldılar. Defter onlarda kaldı.',etki:{yorgunluk:14,nam:-6,xp:'surus'}},kotu:{metin:'Bu sefer hazırlıklıydılar.',etki:{kredi:-Math.round(m*1.4),yorgunluk:14,nam:-2,harac:tur}}}]}}
+function kareOlayi0(d:Durum,p:Oyuncu):Olay|null{if(!KARE_SEHIR[p.yer]&&!guvenli(d,p.yer)){const b=p.borclar.find(x=>x.tur==='cete'&&x.gun<d.gun&&x.yer===enYakinSehir(p.yer));if(b&&sans(d)<.4)return hesapOlayi(d,p,b)}if(!KARE_SEHIR[p.yer]&&gundemde(d,'savas',devletKare(p.yer)).length&&sans(d)<.06)return olaySec(d,['savas'],true);if(!OLAY_KARE.includes(p.yer)||d.gun-(d.kareGun[p.yer]??-99)<7)return null;d.kareGun[p.yer]=d.gun;/* Devriyeli yolda yol kesen olmaz */if(guvenli(d,p.yer)){if(sans(d)<.3)return olaySec(d,['devriye'],true);for(;;){const o=olaySec(d,['yol']);if(o.id!==HAYDUT)return o}}return kirliSecenek(d,p,olaySec(d,['yol']))}
 export const araziRiski=(p:Oyuncu)=>Math.max(4,AYAR.araziRiski-p.beceri.surus*3-(p.kitaplar.includes('yildiz')?8:0)-(huy(p,'izci')?8:0));
-export function geceOlayi(d:Durum,p:Oyuncu):Olay|null{if(p.sefer){const k=gundemde(d,'korsan').length>0;return sans(d)<(k?.42:.22)?kirliSecenek(d,p,sans(d)<(k?.75:.3)?OLAYLAR.find(o=>o.id==='korsan')!:olaySec(d,['deniz'],true)):null}
+function geceOlayi0(d:Durum,p:Oyuncu):Olay|null{if(p.sefer){const b=p.borclar.find(x=>x.tur==='deniz'&&x.gun<d.gun);if(b&&sans(d)<.4)return hesapOlayi(d,p,b);const k=gundemde(d,'korsan').length>0;return sans(d)<(k?.42:.22)?kirliSecenek(d,p,sans(d)<(k?.75:.3)?OLAYLAR.find(o=>o.id==='korsan')!:olaySec(d,['deniz'],true)):null}
   if(sehirde(p)||YOL_KARE.has(p.yer)||d.merkezler.some(m=>m.kare===p.yer))return null;const v=devletKare(p.yer);return sans(d)*100<araziRiski(p)*(v?gundemde(d,'savas',v).length?1.3:.75:1)?kirliSecenek(d,p,olaySec(d,['kar','orman','col'].includes(YER[arazi[p.yer]])&&sans(d)<.55?[YER[arazi[p.yer]]]:['arazi',YER[arazi[p.yer]]??'arazi'],true)):null}
 export const zarSansi=(p:Oyuncu,s:Secenek)=>s.zar?Math.round(sinir(s.zar.taban+p.beceri[s.zar.beceri]*.08+bilgeSeviye(p)*.02,.05,.95)*100):100;
-export function secenekUygula(d:Durum,p:Oyuncu,s:Secenek){const ok=sans(d)*100<zarSansi(p,s);const r=ok||!s.kotu?s.iyi:s.kotu;if(s.zar)beceriKazan(d,p,s.zar.beceri,1);etki(d,p,r.etki);if(ok&&s.suc){p.korsanNam=Math.min(100,p.korsanNam+6);baskinKur(d,p,d.oyuncular[s.suc.hedef],s.suc.oran?p.id:null,s.suc.oran)}return{ok,sonuc:r}}
+const malVar=(p:Oyuncu)=>MAL_IDLER.some(m=>p.yuk[m]);
+/** Seçenek neden seçilemez? Boşsa seçilebilir. Haraç ve ceza hep seçilebilir, bedeli başka türlü çıkar. */
+export function secenekEngel(p:Oyuncu,s:Secenek){const g=[s.iyi.etki,...(s.zar&&s.kotu?[s.kotu.etki]:[])].filter(e=>!e.harac),para=Math.max(0,...g.map(e=>-(e.kredi??0)));if(p.para<para)return s.zar?`Kaybedersen ödeyecek paran yok, ${para} sikke gerekir`:`Paran yetmiyor, ${para} sikke gerekir`;if(!s.zar){const e=-(s.iyi.etki.erzak??0);if(e>p.erzak)return`${e} erzak gerekir, ${Math.floor(p.erzak)} var`;if(s.iyi.etki.yukKaybi&&!malVar(p))return'Verecek malın yok'}return''}
+/** Süre dolunca oyuncu adına en sakin yolu seçer */
+export function kendiliginden(p:Oyuncu,o:Olay){const l=o.secenekler.filter(s=>!s.suc&&!secenekEngel(p,s)),sakin=l.filter(s=>!s.zar);return sakin.find(s=>!s.iyi.etki.kredi||s.iyi.etki.kredi>0)??sakin[0]??l[0]??o.secenekler[0]}
+export function secenekUygula(d:Durum,p:Oyuncu,s:Secenek):{ok:boolean;sonuc:Sonuc}{const ok=sans(d)*100<zarSansi(p,s);let r=ok||!s.kotu?s.iyi:s.kotu;if(s.zar)beceriKazan(d,p,s.zar.beceri,1);
+  if(s.hesap){const b=p.borclar.find(x=>x.tur===s.hesap!.tur&&x.yer===s.hesap!.yer);if(b){if(r.etki.harac)p.borclar=p.borclar.filter(x=>x!==b);else{b.miktar=Math.round(b.miktar*1.25);b.gun=d.gun}}}
+  if(r.etki.harac){/* Alacak mal bulamayan haydut para ister */let ist=-(r.etki.kredi??0);const e={...r.etki,kredi:0};if(!ist&&e.yukKaybi&&!malVar(p)){ist=70;delete e.yukKaybi}if(ist>0){const t=tahsil(d,p,ist,r.etki.harac);e.kredi=-t.odenen;r={metin:r.metin+t.metin,etki:e};etki(d,p,{...e,kredi:0})}else etki(d,p,e)}
+  else etki(d,p,r.etki);if(ok&&s.suc){p.korsanNam=Math.min(100,p.korsanNam+6);baskinKur(d,p,d.oyuncular[s.suc.hedef],s.suc.oran?p.id:null,s.suc.oran)}return{ok,sonuc:r}}
 /* karanlık nam */
 export const namAd=(n:number)=>NAMLAR.find(x=>n<x[0])![1];
 export const namDegis=(p:Oyuncu,n:number)=>{p.korsanNam=sinir(p.korsanNam+n,0,100)};
@@ -278,6 +314,7 @@ export function sabotaj(d:Durum,p:Oyuncu,tur:SabotajTur,hedef:number,konu?:Konu)
 
 /* ---------- gizli hikâye ---------- */
 export function hikayeVar(p:Oyuncu){const b=HIKAYE[p.hikaye];return b&&sehirde(p)===b.sehir?b:null}
+export const hikayeEngel=(p:Oyuncu,secim:number)=>{const k=-(HIKAYE[p.hikaye].secenekler[secim].kredi??0);return k>p.para?`Paran yetmiyor, ${k} sikke gerekir`:''};
 export function hikayeIlerle(d:Durum,p:Oyuncu,secim=0){const b=HIKAYE[p.hikaye];p.hikaye++;const s=b.secenekler[secim];if(s.puan)puanVer(d,p,s.puan,'Kara su');if(s.kredi)p.para=Math.max(0,p.para+s.kredi);if(s.motor){p.motor=s.motor;ilan(d,s.haber!)}else if(b.iz)haber(p,d.gun,b.iz,'soylenti');return s}
 
 /* ---------- gün sonu ---------- */
@@ -288,7 +325,8 @@ function geceIsle(d:Durum,p:Oyuncu){baskinIsle(d,p);const s=sehirde(p),yol=p.yol
     for(const b of p.birimler){b.yorgun=sinir(b.yorgun+(yol?14*k:-18)+(ac?15:0)-(s?12:0)-(merkez?30:0),0,100);if(ac)b.saglik-=14;if(b.yorgun>90)b.saglik-=6}
     if(ac)haber(p,g,'Erzak bitti. Hayvanlar aç yürüyor.','kotu');if(yol){p.bakim=Math.max(0,p.bakim-(huy(p,'pasakli')?18:9));if(g%3===0){beceriKazan(d,p,'surus');beceriKazan(d,p,'bakim')}}}
   for(const b of p.birimler.filter(b=>b.saglik<=0)){haber(p,g,`${b.ad} yola devam edemedi. Onu iyi bir çiftliğe bıraktın.`,'kotu');p.birimler=p.birimler.filter(x=>x!==b)}
-  if(!p.birimler.length){const b=yeniBirim(d,'araba');b.saglik=55;b.yorgun=40;b.yas=13;p.birimler=[b];p.para=Math.max(0,p.para-150);haber(p,g,`Yaşlı bir arabacı ${b.ad} adlı atını sana devretti. 150 sikke gitti.`,'kotu')}
+  if(!p.birimler.length){const b=yeniBirim(d,'araba');b.saglik=55;b.yorgun=40;b.yas=13;p.birimler=[b];const o=Math.min(p.para,150);p.para-=o;if(o<150&&!p.yz)borcYaz(d,p,'arabaci','',150-o);haber(p,g,`Yaşlı bir arabacı ${b.ad} adlı atını sana devretti. ${o} sikke gitti${o<150?`, ${150-o} sikke borçlusun. Para buldukça alacak`:''}.`,'kotu')}
+  {const b=p.borclar.find(x=>x.tur==='arabaci'&&x.gun<g);if(b&&p.para>=40){const n=Math.min(b.miktar,Math.round(p.para*.25));p.para-=n;b.miktar-=n;haber(p,g,`Yaşlı arabacıya ${n} sikke ödedin.${b.miktar?` ${b.miktar} kaldı.`:' Borcun bitti.'}`);if(!b.miktar)p.borclar=p.borclar.filter(x=>x!==b)}}
   while(doluluk(p)>kapasite(p)){const m=MAL_IDLER.find(m=>p.yuk[m]);if(m){if(--p.yuk[m]!.adet<1)delete p.yuk[m]}else{const i=p.sozlesmeler.pop()!;itibarDegis(p,i.nereye,-12);haber(p,g,`${SEHIRLER[i.nereye].ad} yükünü taşıyacak yer kalmadı, iş iptal oldu.`,'kotu')}}
   if(p.yoldas){const u=p.yoldas.ucret;if(p.para>=u){p.para-=u;p.yoldas.sadakat=Math.min(100,p.yoldas.sadakat+1)}else if((p.yoldas.sadakat-=20)<=0){haber(p,g,`${p.yoldas.ad} parasını alamayınca ayrıldı.`,'kotu');p.yoldas=null}}
   if(p.okunan&&--p.okunan.gun<=0){const k=KITAPLAR[p.okunan.id];p.kitaplar.push(p.okunan.id);p.bilgelik+=2;p.beceri[k.beceri]=Math.min(5,p.beceri[k.beceri]+1);haber(p,g,`“${k.ad}” bitti. ${k.not}.`,'iyi');p.okunan=null}
